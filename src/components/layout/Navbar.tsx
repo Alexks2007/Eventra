@@ -176,9 +176,16 @@ export function Navbar({ searchQuery = '', onSearchChange }: NavbarProps) {
 
   return (
     <header className="sticky top-0 z-50 border-b border-[#F3F1E8]/15 bg-[#092C2B]/96 backdrop-blur-sm">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center gap-6 lg:gap-8">
-          <BrandMark tone="dark" to={brandDestination} />
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:h-[68px] sm:px-6 lg:px-8">
+        <div className="flex items-center gap-5 lg:gap-6">
+          <BrandMark tone="dark" size="md" to={brandDestination} />
+
+          <span
+            className={`hidden h-5 w-px bg-[#F3F1E8]/18 ${
+              activeRoleNav ? 'lg:block' : 'md:block'
+            }`}
+            aria-hidden="true"
+          />
 
           {/* Role-Specific Navigation vs Public Guest Navigation */}
           {activeRoleNav ? (
@@ -212,7 +219,7 @@ export function Navbar({ searchQuery = '', onSearchChange }: NavbarProps) {
                   to={item.to}
                   onClick={(e) => handlePublicNavClick(e, item)}
                   className={({ isActive }) =>
-                    `px-3 py-1.5 font-mono text-xs font-medium uppercase tracking-[0.12em] transition-colors ${
+                    `px-3 py-1.5 font-sans text-[13px] font-semibold tracking-[0.02em] transition-colors ${
                       isActive && location.pathname !== '/'
                         ? 'text-[#C6FF3D]'
                         : 'text-[#F3F1E8]/80 hover:text-[#C6FF3D]'
@@ -233,7 +240,7 @@ export function Navbar({ searchQuery = '', onSearchChange }: NavbarProps) {
                       ?.scrollIntoView({ behavior: 'smooth', block: 'start' })
                   }
                 }}
-                className="px-3 py-1.5 font-mono text-xs font-medium uppercase tracking-[0.12em] text-[#F3F1E8]/80 transition-colors hover:text-[#C6FF3D]"
+                className="px-3 py-1.5 font-sans text-[13px] font-semibold tracking-[0.02em] text-[#F3F1E8]/80 transition-colors hover:text-[#C6FF3D]"
               >
                 About
               </a>

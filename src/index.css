@@ -1,11 +1,10 @@
 @import "tailwindcss";
 
 @theme {
-  /* Editorial Typography */
+  /* Contemporary Campus Typography */
   --font-display: "Syne", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-serif: "Instrument Serif", Georgia, Cambria, serif;
-  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Brand Palette: Deep Midnight Teal + Soft Pearl + Vibrant Neon Lime */
   --color-midnight-teal: #092c2b;

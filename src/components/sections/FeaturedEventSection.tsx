@@ -20,8 +20,8 @@ export function FeaturedEventSection({
       className="scroll-mt-16 border-b border-[#F3F1E8]/15 bg-[#092C2B] py-20 text-[#F3F1E8] sm:py-28"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F3F1E8]/18 pb-4 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#F3F1E8]/70">
-          <span className="text-[#C6FF3D]">03 // Featured Editorial</span>
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#F3F1E8]/18 pb-4 font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-[#F3F1E8]/70">
+          <span className="text-[#C6FF3D]">Featured Campus Event</span>
           <span>{featuredEvent.edition}</span>
           <span>{featuredEvent.seatsInfo}</span>
         </div>
@@ -31,9 +31,9 @@ export function FeaturedEventSection({
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.45 }}
-          className="mt-8"
+          className="mt-7"
         >
-          <h2 className="max-w-5xl font-display text-4xl font-extrabold leading-[0.96] tracking-[-0.03em] text-[#F3F1E8] sm:text-5xl lg:text-[4rem]">
+          <h2 className="max-w-4xl font-display text-3xl font-extrabold leading-[1.06] tracking-[-0.025em] text-[#F3F1E8] sm:text-4xl lg:text-[2.75rem]">
             {featuredEvent.title}
           </h2>
         </motion.div>

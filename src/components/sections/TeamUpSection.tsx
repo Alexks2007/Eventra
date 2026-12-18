@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom'
 import { TEAMUP_PREVIEWS } from '../../data/events'
 import { LinkButton } from '../ui/Button'
 
-type TeamFilter = 'All' | 'Hackathons' | 'Technical'
+type TeamFilter = 'All' | 'Hackathon' | 'Technical'
 
 export function TeamUpSection() {
   const [filter, setFilter] = useState<TeamFilter>('All')
@@ -23,14 +23,14 @@ export function TeamUpSection() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-8 border-b border-[#092C2B]/20 pb-10 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-7">
-            <div className="inline-flex items-center gap-2 bg-[#092C2B] px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#C6FF3D]">
+            <div className="inline-flex items-center gap-2 bg-[#092C2B] px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#C6FF3D]">
               <UserPlus className="h-3.5 w-3.5" />
-              04 // TeamUp Community
+              TeamUp Community
             </div>
 
-            <h2 className="mt-4 font-display text-4xl font-extrabold leading-[0.98] tracking-[-0.03em] text-[#092C2B] sm:text-5xl">
+            <h2 className="mt-4 font-display text-3xl font-bold leading-[1.08] tracking-[-0.025em] text-[#092C2B] sm:text-4xl">
               Build your crew.{' '}
-              <span className="font-serif italic font-normal">
+              <span className="bg-[#C6FF3D] px-1.5 text-[#092C2B]">
                 Ship together.
               </span>
             </h2>
@@ -62,7 +62,7 @@ export function TeamUpSection() {
           </div>
 
           <div className="flex items-center gap-1.5">
-            {(['All', 'Hackathons', 'Technical'] as TeamFilter[]).map((tab) => (
+            {(['All', 'Hackathon', 'Technical'] as TeamFilter[]).map((tab) => (
               <button
                 key={tab}
                 type="button"

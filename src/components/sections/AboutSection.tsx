@@ -33,12 +33,12 @@ export function AboutSection() {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-8 border-b border-[#F3F1E8]/18 pb-10 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-7">
-            <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-[#C6FF3D]">
-              07 // About EVENTRA
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#C6FF3D]">
+              About EVENTRA
             </p>
-            <h2 className="mt-3 font-display text-4xl font-extrabold leading-[0.98] tracking-[-0.03em] text-[#F3F1E8] sm:text-5xl">
+            <h2 className="mt-3 font-display text-3xl font-bold leading-[1.08] tracking-[-0.025em] text-[#F3F1E8] sm:text-4xl">
               Built for campus life,{' '}
-              <span className="font-serif italic font-normal text-[#C6FF3D]">
+              <span className="text-[#C6FF3D]">
                 not spreadsheets.
               </span>
             </h2>

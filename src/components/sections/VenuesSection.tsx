@@ -55,12 +55,12 @@ export function VenuesSection({ onCreateEventClick }: VenuesSectionProps) {
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-[#092C2B]/65">
-              06 // Campus Locations
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.16em] text-[#092C2B]/65">
+              Campus Locations
             </p>
-            <h2 className="mt-2 font-display text-4xl font-extrabold leading-[1.02] tracking-[-0.03em] text-[#092C2B] sm:text-5xl">
+            <h2 className="mt-2 font-display text-3xl font-bold leading-[1.08] tracking-[-0.025em] text-[#092C2B] sm:text-4xl">
               Venues{' '}
-              <span className="font-serif italic font-normal">
+              <span className="underline decoration-[#C6FF3D] decoration-4 underline-offset-4">
                 across campus
               </span>
             </h2>

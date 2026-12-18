@@ -8,9 +8,8 @@ export function Footer() {
         <div className="grid grid-cols-1 gap-10 lg:grid-cols-12">
           <div className="lg:col-span-5">
             <BrandMark tone="light" size="lg" />
-            <p className="mt-4 font-display text-2xl font-extrabold tracking-tight text-[#092C2B]">
-              Your campus.{' '}
-              <span className="font-serif italic font-normal">Your scene.</span>
+            <p className="mt-4 font-display text-xl font-bold tracking-tight text-[#092C2B]">
+              Your campus. Your scene.
             </p>
             <p className="mt-2.5 max-w-sm text-sm leading-relaxed text-[#092C2B]/75">
               Centralized campus event discovery, registrations, faculty
