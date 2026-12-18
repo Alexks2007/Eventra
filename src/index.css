@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+@theme {
+  /* Editorial Typography */
+  --font-display: "Syne", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-serif: "Instrument Serif", Georgia, Cambria, serif;
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Brand Palette: Deep Midnight Teal + Soft Pearl + Vibrant Neon Lime */
+  --color-midnight-teal: #092c2b;
+  --color-teal-elevated: #0e3a38;
+  --color-soft-pearl: #f3f1e8;
+  --color-pearl-muted: #e5e1d3;
+  --color-neon-lime: #c6ff3d;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-midnight-teal);
+    color: var(--color-soft-pearl);
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
+    font-family: var(--font-display);
+  }
+}
