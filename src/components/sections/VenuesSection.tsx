@@ -1,15 +1,11 @@
-import { Plus, Search, SlidersHorizontal, X } from 'lucide-react'
+import { Search, SlidersHorizontal, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { VENUE_GROUPS, VENUES } from '../../data/venues'
 import type { VenueGroup } from '../../types/venue'
 import { Button } from '../ui/Button'
 import { VenueCard } from './VenueCard'
 
-interface VenuesSectionProps {
-  onCreateEventClick?: () => void
-}
-
-export function VenuesSection({ onCreateEventClick }: VenuesSectionProps) {
+export function VenuesSection() {
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedGroup, setSelectedGroup] = useState<'All' | VenueGroup>('All')
 
@@ -79,13 +75,6 @@ export function VenuesSection({ onCreateEventClick }: VenuesSectionProps) {
                 {VENUES.length} venues
               </span>
             </div>
-
-            {onCreateEventClick && (
-              <Button variant="teal" size="md" onClick={onCreateEventClick}>
-                <Plus className="h-4 w-4 text-[#C6FF3D]" />
-                Create Event
-              </Button>
-            )}
           </div>
         </div>
 

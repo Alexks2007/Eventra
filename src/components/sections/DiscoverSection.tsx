@@ -1,4 +1,4 @@
-import { Plus, Search, SlidersHorizontal, X } from 'lucide-react'
+import { Search, SlidersHorizontal, X } from 'lucide-react'
 import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CAMPUS_EVENTS, EVENT_CATEGORIES } from '../../data/events'
@@ -14,7 +14,6 @@ interface DiscoverSectionProps {
   onSearchChange: (value: string) => void
   selectedCategory: EventCategory
   onCategoryChange: (category: EventCategory) => void
-  onCreateEventClick?: () => void
 }
 
 export function DiscoverSection({
@@ -23,7 +22,6 @@ export function DiscoverSection({
   onSearchChange,
   selectedCategory,
   onCategoryChange,
-  onCreateEventClick,
 }: DiscoverSectionProps) {
   const [activeEvent, setActiveEvent] = useState<CampusEvent | null>(null)
 
@@ -99,13 +97,6 @@ export function DiscoverSection({
                 {events.length} posters
               </span>
             </div>
-
-            {onCreateEventClick && (
-              <Button variant="teal" size="md" onClick={onCreateEventClick}>
-                <Plus className="h-4 w-4 text-[#C6FF3D]" />
-                Create Event
-              </Button>
-            )}
 
             <Link
               to="/explore"

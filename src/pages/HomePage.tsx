@@ -3,7 +3,6 @@ import { useLocation } from 'react-router-dom'
 import { Footer } from '../components/layout/Footer'
 import { Navbar } from '../components/layout/Navbar'
 import { AboutSection } from '../components/sections/AboutSection'
-import { CreateEventModal } from '../components/sections/CreateEventModal'
 import { DiscoverSection } from '../components/sections/DiscoverSection'
 import { FeaturedEventSection } from '../components/sections/FeaturedEventSection'
 import { HeroSection } from '../components/sections/HeroSection'
@@ -125,7 +124,6 @@ export function HomePage() {
   const [organizations, setOrganizations] = useState(ORGANIZATIONS)
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedCategory, setSelectedCategory] = useState<EventCategory>('All')
-  const [createEventOpen, setCreateEventOpen] = useState(false)
   const location = useLocation()
 
   useEffect(() => {
@@ -203,23 +201,6 @@ export function HomePage() {
     }
   }, [])
 
-  const handleCreateEvent = (newEvent: CampusEvent) => {
-    setEvents((prev) => {
-      const exists = prev.some(
-        (e) =>
-          e.id === newEvent.id ||
-          e.title.trim().toLowerCase() === newEvent.title.trim().toLowerCase(),
-      )
-      return exists ? prev : [newEvent, ...prev]
-    })
-    setSelectedCategory('All')
-    setSearchQuery('')
-    const discoverEl = document.getElementById('discover')
-    if (discoverEl) {
-      discoverEl.scrollIntoView({ behavior: 'smooth', block: 'start' })
-    }
-  }
-
   return (
     <div className="min-h-screen bg-[#092C2B] text-[#F3F1E8]">
       <Navbar searchQuery={searchQuery} onSearchChange={setSearchQuery} />
@@ -235,21 +216,14 @@ export function HomePage() {
           onSearchChange={setSearchQuery}
           selectedCategory={selectedCategory}
           onCategoryChange={setSelectedCategory}
-          onCreateEventClick={() => setCreateEventOpen(true)}
         />
         <FeaturedEventSection featuredEvent={featuredEvent} />
         <TeamUpSection />
         <OrganizationsSection organizations={organizations} />
-        <VenuesSection onCreateEventClick={() => setCreateEventOpen(true)} />
+        <VenuesSection />
         <AboutSection />
       </main>
       <Footer />
-
-      <CreateEventModal
-        open={createEventOpen}
-        onClose={() => setCreateEventOpen(false)}
-        onCreateEvent={handleCreateEvent}
-      />
     </div>
   )
 }
