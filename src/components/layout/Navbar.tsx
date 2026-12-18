@@ -132,6 +132,9 @@ export function Navbar({ searchQuery = '', onSearchChange }: NavbarProps) {
     setProfileMenuOpen(false)
     setNotifOpen(false)
     await switchDemoAccount(accountEmail)
+    if (role === 'student' && location.pathname.startsWith('/teamup')) {
+      return
+    }
     const target =
       role === 'coordinator'
         ? '/coordinator/events'

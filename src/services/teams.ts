@@ -5,8 +5,10 @@ import {
   getDemoTeams,
   isJudgeDemoActive,
   leaveDemoTeam,
+  removeDemoTeamMember,
   requestDemoJoinTeam,
   respondDemoJoinRequest,
+  updateDemoTeam,
 } from './demoStore'
 import type { TeamJoinRequestRecord, TeamRecord } from '../types/database'
 
@@ -63,6 +65,7 @@ export async function createTeam(params: {
   maxMembers: number
   preferredSkills: string[]
   description: string
+  isOpen?: boolean
 }): Promise<TeamRecord> {
   if (!isSupabaseConfigured || isJudgeDemoActive()) {
     return createDemoTeam(params)
@@ -78,7 +81,7 @@ export async function createTeam(params: {
       max_members: params.maxMembers,
       preferred_skills: params.preferredSkills,
       description: params.description.trim(),
-      is_open: true,
+      is_open: params.isOpen ?? true,
     })
     .select(TEAM_SELECT)
     .single()
@@ -152,6 +155,58 @@ export async function leaveTeam(
     .delete()
     .eq('team_id', teamId)
     .eq('student_id', studentId)
+
+  if (error) throw new Error(error.message)
+}
+
+export async function updateTeam(params: {
+  teamId: string
+  leaderId: string
+  name: string
+  description: string
+  preferredSkills: string[]
+  maxMembers: number
+  isOpen: boolean
+}): Promise<TeamRecord> {
+  if (!isSupabaseConfigured || isJudgeDemoActive()) {
+    return updateDemoTeam(params)
+  }
+
+  const client = requireSupabase()
+  const { data, error } = await client
+    .from('teams')
+    .update({
+      name: params.name.trim(),
+      description: params.description.trim(),
+      preferred_skills: params.preferredSkills,
+      max_members: params.maxMembers,
+      is_open: params.isOpen,
+    })
+    .eq('id', params.teamId)
+    .eq('leader_id', params.leaderId)
+    .select(TEAM_SELECT)
+    .single()
+
+  if (error) throw new Error(error.message)
+  return data as TeamRecord
+}
+
+export async function removeTeamMember(
+  teamId: string,
+  leaderId: string,
+  memberStudentId: string,
+): Promise<void> {
+  if (!isSupabaseConfigured || isJudgeDemoActive()) {
+    removeDemoTeamMember(teamId, leaderId, memberStudentId)
+    return
+  }
+
+  const client = requireSupabase()
+  const { error } = await client
+    .from('team_members')
+    .delete()
+    .eq('team_id', teamId)
+    .eq('student_id', memberStudentId)
 
   if (error) throw new Error(error.message)
 }

@@ -188,11 +188,11 @@ export function JudgeDemoPage() {
               <h2 className="mt-5 font-display text-2xl font-extrabold text-[#092C2B]">
                 Student
               </h2>
-              <p className="mt-1 font-mono text-xs font-semibold text-[#092C2B]/70">
-                Aarav Menon • CSE (S6)
+              <p className="mt-1 font-mono text-xs font-semibold text-[#092C2B]/75">
+                Aarav Menon (CSE • S6) &amp; Meera Nair (ECE • S6)
               </p>
               <p className="mt-0.5 truncate font-mono text-[11px] text-[#092C2B]/55">
-                aarav.student@rset.edu.in
+                Two student accounts for live TeamUp squad &amp; join flows
               </p>
 
               <ul className="mt-5 space-y-2.5 border-t border-[#092C2B]/12 pt-5 text-sm text-[#092C2B]/85">
@@ -202,16 +202,18 @@ export function JudgeDemoPage() {
                 </li>
                 <li className="flex items-start gap-2.5">
                   <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#092C2B]" />
-                  <span>Register for events, bookmark &amp; manage passes</span>
+                  <span>
+                    Aarav sends TeamUp requests; Meera reviews &amp; accepts
+                  </span>
                 </li>
                 <li className="flex items-start gap-2.5">
                   <Check className="mt-0.5 h-4 w-4 shrink-0 text-[#092C2B]" />
-                  <span>Create TeamUp squads &amp; review join requests</span>
+                  <span>Switch live between Aarav &amp; Meera in TeamUp</span>
                 </li>
               </ul>
             </div>
 
-            <div className="mt-7 pt-2">
+            <div className="mt-7 space-y-2.5 pt-2">
               <Button
                 type="button"
                 variant="lime"
@@ -224,7 +226,22 @@ export function JudgeDemoPage() {
               >
                 {busyEmail === 'aarav.student@rset.edu.in'
                   ? 'Entering Demo...'
-                  : 'Enter as Student'}
+                  : 'Enter as Aarav — Student'}
+                <ArrowRight className="h-4 w-4" />
+              </Button>
+              <Button
+                type="button"
+                variant="outline-dark"
+                size="md"
+                disabled={Boolean(session) || busyEmail !== null}
+                onClick={() =>
+                  handleEnterRole('meera.student@rset.edu.in', '/teamup')
+                }
+                className="w-full rounded-lg"
+              >
+                {busyEmail === 'meera.student@rset.edu.in'
+                  ? 'Entering Demo...'
+                  : 'Enter as Meera — Student'}
                 <ArrowRight className="h-4 w-4" />
               </Button>
             </div>

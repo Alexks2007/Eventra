@@ -33,7 +33,7 @@ export const DEMO_ACCOUNTS: DemoAccountCredential[] = [
     email: 'aarav.student@rset.edu.in',
     password: 'DemoStudent#2027',
     role: 'student',
-    label: 'Student',
+    label: 'Aarav — Student',
     profile: {
       id: 'demo-student-1',
       email: 'aarav.student@rset.edu.in',
@@ -41,6 +41,24 @@ export const DEMO_ACCOUNTS: DemoAccountCredential[] = [
       student_id_code: 'RSET24CS042',
       role: 'student',
       department: 'CSE',
+      semester: 'S6',
+      avatar_url: null,
+      created_at: '2026-09-01T08:00:00Z',
+      updated_at: '2026-09-01T08:00:00Z',
+    },
+  },
+  {
+    email: 'meera.student@rset.edu.in',
+    password: 'DemoMeera#2027',
+    role: 'student',
+    label: 'Meera — Student',
+    profile: {
+      id: 'demo-student-2',
+      email: 'meera.student@rset.edu.in',
+      full_name: 'Meera Nair',
+      student_id_code: 'RSET24EC018',
+      role: 'student',
+      department: 'ECE',
       semester: 'S6',
       avatar_url: null,
       created_at: '2026-09-01T08:00:00Z',
@@ -597,8 +615,9 @@ function buildInitialTeams(): TeamRecord[] {
         : idx === 1
           ? 'cyberblitz-breachpoint-ctf'
           : 'apptronics-roborumble'
-    const leaderId = idx === 0 ? 'demo-student-1' : `demo-lead-${idx}`
-    const leaderName = idx === 0 ? 'Aarav Menon' : preview.leadHandle
+    const leaderId = idx === 0 ? 'demo-student-2' : `demo-lead-${idx}`
+    const leaderName = idx === 0 ? 'Meera Nair' : preview.leadHandle
+    const leaderDept = idx === 0 ? 'ECE' : 'CSE'
 
     return {
       id: preview.id,
@@ -621,7 +640,7 @@ function buildInitialTeams(): TeamRecord[] {
         id: leaderId,
         full_name: leaderName,
         email: '',
-        department: 'CSE',
+        department: leaderDept,
       },
       members: Array.from({ length: preview.currentMembers }).map((_, mIdx) => ({
         id: `${preview.id}-m-${mIdx}`,
@@ -631,37 +650,100 @@ function buildInitialTeams(): TeamRecord[] {
         joined_at: '2026-12-10T10:00:00Z',
         student: {
           id: mIdx === 0 ? leaderId : `${preview.id}-member-${mIdx}`,
-          full_name: mIdx === 0 ? leaderName : 'Diya Krishnan',
+          full_name:
+            mIdx === 0
+              ? leaderName
+              : idx === 0
+                ? 'Diya Krishnan'
+                : idx === 1
+                  ? 'Siddharth Menon'
+                  : 'Devika Nair',
+          email: '',
+          department: mIdx === 0 ? leaderDept : 'CSE',
+          semester: 'S6',
+        },
+      })),
+      // Important: Do NOT pre-seed a join request from Aarav to Meera's Hacksus team.
+      join_requests: [],
+    }
+  })
+
+  // Team where the demo student (Aarav) is a regular member (accepted request)
+  baseTeams.push({
+    id: 'team-voltcraft',
+    event_id: 'ieee-circuitverse',
+    name: 'VoltCraft',
+    leader_id: 'demo-lead-4',
+    max_members: 3,
+    preferred_skills: ['KiCad', 'Verilog', 'Embedded C'],
+    description:
+      'Designing a fault-tolerant sensor node & PCB prototype for the IEEE CircuitVerse hardware sprint.',
+    is_open: true,
+    created_at: '2026-12-08T09:30:00Z',
+    event: {
+      id: 'ieee-circuitverse',
+      title: 'CircuitVerse – Electronics Design Challenge',
+      event_date: '2027-01-19',
+      min_team_size: 2,
+      max_team_size: 3,
+    },
+    leader: {
+      id: 'demo-lead-4',
+      full_name: 'Neha Nair',
+      email: '',
+      department: 'ECE',
+    },
+    members: [
+      {
+        id: 'team-voltcraft-m-0',
+        team_id: 'team-voltcraft',
+        student_id: 'demo-lead-4',
+        member_role: 'leader',
+        joined_at: '2026-12-08T09:30:00Z',
+        student: {
+          id: 'demo-lead-4',
+          full_name: 'Neha Nair',
+          email: '',
+          department: 'ECE',
+          semester: 'S6',
+        },
+      },
+      {
+        id: 'team-voltcraft-m-1',
+        team_id: 'team-voltcraft',
+        student_id: 'demo-student-1',
+        member_role: 'member',
+        joined_at: '2026-12-11T16:40:00Z',
+        student: {
+          id: 'demo-student-1',
+          full_name: 'Aarav Menon',
           email: '',
           department: 'CSE',
           semester: 'S6',
         },
-      })),
-      join_requests:
-        idx === 0
-          ? [
-              {
-                id: 'demo-req-1',
-                team_id: preview.id,
-                student_id: 'demo-student-req-1',
-                message: 'Experienced in Figma UI systems & Tailwind animations.',
-                skills: ['UI/UX Designer', 'Figma'],
-                status: 'pending',
-                created_at: '2026-12-15T14:20:00Z',
-                student: {
-                  id: 'demo-student-req-1',
-                  full_name: 'Karthik Subramanian',
-                  email: '',
-                  department: 'IT',
-                  semester: 'S6',
-                },
-              },
-            ]
-          : [],
-    }
+      },
+    ],
+    join_requests: [
+      {
+        id: 'demo-req-out-accepted',
+        team_id: 'team-voltcraft',
+        student_id: 'demo-student-1',
+        message: 'Can help with microcontroller firmware & schematic verification.',
+        skills: ['Embedded C', 'KiCad'],
+        status: 'accepted',
+        created_at: '2026-12-11T10:15:00Z',
+        student: {
+          id: 'demo-student-1',
+          full_name: 'Aarav Menon',
+          email: '',
+          department: 'CSE',
+          semester: 'S6',
+        },
+      },
+    ],
   })
 
-  // Additional realistic full squad so judges also see the Team Full state immediately.
+  // Additional realistic full squad so judges also see the Team Full & rejected request states immediately.
   baseTeams.push({
     id: 'team-syntax-guild',
     event_id: 'csi-codestorm',
@@ -716,7 +798,24 @@ function buildInitialTeams(): TeamRecord[] {
         },
       },
     ],
-    join_requests: [],
+    join_requests: [
+      {
+        id: 'demo-req-out-rejected',
+        team_id: 'team-syntax-guild',
+        student_id: 'demo-student-1',
+        message: 'Would love to team up for the CodeStorm algorithmic rounds.',
+        skills: ['C++', 'Graphs'],
+        status: 'rejected',
+        created_at: '2026-12-10T08:00:00Z',
+        student: {
+          id: 'demo-student-1',
+          full_name: 'Aarav Menon',
+          email: '',
+          department: 'CSE',
+          semester: 'S6',
+        },
+      },
+    ],
   })
 
   return baseTeams
@@ -816,16 +915,6 @@ function createInitialDemoState(): DemoState {
         link: '/events/csi-codestorm',
         is_read: false,
         created_at: '2026-12-11T09:31:00Z',
-      },
-      {
-        id: 'notif-demo-2',
-        recipient_id: 'demo-student-1',
-        type: 'team_join_request',
-        title: 'New TeamUp join request',
-        body: 'Karthik Subramanian requested to join Team VoidLoop.',
-        link: '/teamup',
-        is_read: false,
-        created_at: '2026-12-15T14:21:00Z',
       },
       {
         id: 'notif-demo-3',
@@ -1611,18 +1700,37 @@ export function createDemoTeam(params: {
   maxMembers: number
   preferredSkills: string[]
   description: string
+  isOpen?: boolean
 }): TeamRecord {
   if (!params.name.trim()) {
     throw new Error('Please enter a team name.')
   }
   const ev = state.events.find((e) => e.id === params.eventId)
   if (!ev) throw new Error('Selected event not found.')
+  if (!ev.teamup_enabled && ev.registration_type !== 'team') {
+    throw new Error('TeamUp is not enabled for the selected event.')
+  }
   const today = new Date().toISOString().slice(0, 10)
   if (ev.is_historical_demo || ev.event_date < today) {
     throw new Error('Cannot create a team for a completed event.')
   }
   const leader = state.accounts.find((a) => a.profile.id === params.leaderId)?.profile
   if (!leader) throw new Error('User not found.')
+  if (leader.role !== 'student') {
+    throw new Error('Only student accounts can create TeamUp squads.')
+  }
+
+  const minAllowed = Math.max(2, ev.min_team_size || 2)
+  const maxAllowed = Math.max(minAllowed, ev.max_team_size || 12)
+  if (
+    !Number.isFinite(params.maxMembers) ||
+    params.maxMembers < minAllowed ||
+    params.maxMembers > maxAllowed
+  ) {
+    throw new Error(
+      `Team size must be between ${minAllowed} and ${maxAllowed} members for this event.`,
+    )
+  }
 
   const alreadyInEventTeam = state.teams.some(
     (t) =>
@@ -1643,7 +1751,7 @@ export function createDemoTeam(params: {
     max_members: params.maxMembers,
     preferred_skills: params.preferredSkills,
     description: params.description.trim(),
-    is_open: true,
+    is_open: params.isOpen ?? true,
     created_at: now,
     event: {
       id: ev.id,
@@ -1682,6 +1790,54 @@ export function createDemoTeam(params: {
   return newTeam
 }
 
+export function updateDemoTeam(params: {
+  teamId: string
+  leaderId: string
+  name: string
+  description: string
+  preferredSkills: string[]
+  maxMembers: number
+  isOpen: boolean
+}): TeamRecord {
+  const team = state.teams.find((t) => t.id === params.teamId)
+  if (!team) throw new Error('Team not found.')
+  if (team.leader_id !== params.leaderId) {
+    throw new Error('Only the team leader can edit squad details.')
+  }
+  if (!params.name.trim()) {
+    throw new Error('Please enter a team name.')
+  }
+
+  const membersCount = (team.members ?? []).length
+  if (params.maxMembers < membersCount) {
+    throw new Error(
+      `Team size cannot be smaller than current membership (${membersCount}).`,
+    )
+  }
+
+  const ev = state.events.find((e) => e.id === team.event_id)
+  const minAllowed = Math.max(2, ev?.min_team_size ?? 2)
+  const maxAllowed = Math.max(minAllowed, ev?.max_team_size ?? 12)
+  if (
+    !Number.isFinite(params.maxMembers) ||
+    params.maxMembers < minAllowed ||
+    params.maxMembers > maxAllowed
+  ) {
+    throw new Error(
+      `Team size must be between ${minAllowed} and ${maxAllowed} members.`,
+    )
+  }
+
+  team.name = params.name.trim()
+  team.description = params.description.trim()
+  team.preferred_skills = params.preferredSkills
+  team.max_members = params.maxMembers
+  team.is_open = membersCount >= params.maxMembers ? false : params.isOpen
+
+  emitChange()
+  return team
+}
+
 export function requestDemoJoinTeam(params: {
   teamId: string
   studentId: string
@@ -1692,6 +1848,10 @@ export function requestDemoJoinTeam(params: {
   if (!team) throw new Error('Team not found.')
   if (!team.is_open || (team.members?.length ?? 0) >= team.max_members) {
     throw new Error('Recruitment for this team is closed.')
+  }
+  const student = state.accounts.find((a) => a.profile.id === params.studentId)?.profile
+  if (student && student.role !== 'student') {
+    throw new Error('Only student accounts can request to join TeamUp squads.')
   }
   const alreadyMemberInEvent = state.teams.some(
     (t) =>
@@ -1705,7 +1865,6 @@ export function requestDemoJoinTeam(params: {
     throw new Error('You have already sent a join request to this team.')
   }
 
-  const student = state.accounts.find((a) => a.profile.id === params.studentId)?.profile
   const req: TeamJoinRequestRecord = {
     id: `req-${Date.now()}`,
     team_id: params.teamId,
@@ -1732,7 +1891,7 @@ export function requestDemoJoinTeam(params: {
     type: 'team_join_request',
     title: 'New TeamUp join request',
     body: `${student?.full_name ?? 'A student'} requested to join ${team.name}.`,
-    link: '/teamup',
+    link: '/teamup?tab=requests',
   })
 
   emitChange()
@@ -1753,6 +1912,14 @@ export function respondDemoJoinRequest(
       const members = team.members ?? []
       if (members.length >= team.max_members) {
         throw new Error('This team is already full.')
+      }
+      const inAnotherEventTeam = state.teams.some(
+        (t) =>
+          t.event_id === team.event_id &&
+          (t.members ?? []).some((m) => m.student_id === req.student_id),
+      )
+      if (inAnotherEventTeam) {
+        throw new Error('This student is already a member of a team for this event.')
       }
       team.members = [
         ...members,
@@ -1779,7 +1946,7 @@ export function respondDemoJoinRequest(
           ? 'Team join request accepted'
           : 'Team join request declined',
       body: `Your request to join ${team.name} was ${decision}.`,
-      link: '/teamup',
+      link: '/teamup?tab=requests',
     })
     emitChange()
     return
@@ -1787,9 +1954,47 @@ export function respondDemoJoinRequest(
   throw new Error('Join request not found.')
 }
 
+export function removeDemoTeamMember(
+  teamId: string,
+  leaderId: string,
+  memberStudentId: string,
+): void {
+  const team = state.teams.find((t) => t.id === teamId)
+  if (!team) throw new Error('Team not found.')
+  if (team.leader_id !== leaderId) {
+    throw new Error('Only the team leader can manage squad membership.')
+  }
+  if (memberStudentId === team.leader_id) {
+    throw new Error('Team leader cannot be removed from their own squad.')
+  }
+  const existed = (team.members ?? []).some(
+    (m) => m.student_id === memberStudentId,
+  )
+  if (!existed) return
+  team.members = (team.members ?? []).filter(
+    (m) => m.student_id !== memberStudentId,
+  )
+  if (team.members.length < team.max_members) {
+    team.is_open = true
+  }
+  addNotification({
+    recipientId: memberStudentId,
+    type: 'team_member_removed',
+    title: 'Squad membership updated',
+    body: `You were removed from ${team.name} by the team leader.`,
+    link: '/teamup',
+  })
+  emitChange()
+}
+
 export function leaveDemoTeam(teamId: string, studentId: string): void {
   const team = state.teams.find((t) => t.id === teamId)
   if (!team) return
+  if (team.leader_id === studentId) {
+    throw new Error(
+      'Team leaders cannot leave their own squad. Manage membership or close recruitment instead.',
+    )
+  }
   team.members = (team.members ?? []).filter((m) => m.student_id !== studentId)
   if (team.members.length < team.max_members) {
     team.is_open = true
