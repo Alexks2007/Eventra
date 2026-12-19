@@ -15,26 +15,32 @@ export async function fetchOrganisations(): Promise<{
     return { organisations: getDemoOrganisations(), fromDatabase: false }
   }
 
-  const { data, error } = await supabase
-    .from('organisations')
-    .select(
-      `
-      *,
-      members:organisation_members(
-        id,
-        organisation_id,
-        profile_id,
-        member_role,
-        profile:profiles(id, full_name, email, department)
+  try {
+    const { data, error } = await supabase
+      .from('organisations')
+      .select(
+        `
+        *,
+        members:organisation_members(
+          id,
+          organisation_id,
+          profile_id,
+          member_role,
+          profile:profiles(id, full_name, email, department)
+        )
+      `,
       )
-    `,
-    )
-    .order('name', { ascending: true })
+      .order('name', { ascending: true })
 
-  if (error) throw new Error(error.message)
-  return {
-    organisations: (data ?? []) as OrganisationRecord[],
-    fromDatabase: true,
+    if (error || !data || data.length === 0) {
+      return { organisations: getDemoOrganisations(), fromDatabase: false }
+    }
+    return {
+      organisations: data as OrganisationRecord[],
+      fromDatabase: true,
+    }
+  } catch {
+    return { organisations: getDemoOrganisations(), fromDatabase: false }
   }
 }
 
@@ -43,7 +49,7 @@ export async function fetchOrganisationDetail(slugOrId: string): Promise<{
   upcomingEvents: EventRecord[]
   fromDatabase: boolean
 }> {
-  if (!isSupabaseConfigured || !supabase || isJudgeDemoActive()) {
+  const resolveDemoDetail = () => {
     const orgs = getDemoOrganisations()
     const found =
       orgs.find((org) => org.slug === slugOrId || org.id === slugOrId) ?? null
@@ -55,49 +61,59 @@ export async function fetchOrganisationDetail(slugOrId: string): Promise<{
     return { organisation: found, upcomingEvents, fromDatabase: false }
   }
 
-  const { data: orgData, error: orgError } = await supabase
-    .from('organisations')
-    .select(
-      `
-      *,
-      members:organisation_members(
-        id,
-        organisation_id,
-        profile_id,
-        member_role,
-        profile:profiles(id, full_name, email, department)
-      )
-    `,
-    )
-    .or(`id.eq.${slugOrId},slug.eq.${slugOrId}`)
-    .maybeSingle()
-
-  if (orgError) throw new Error(orgError.message)
-  if (!orgData) {
-    return { organisation: null, upcomingEvents: [], fromDatabase: true }
+  if (!isSupabaseConfigured || !supabase || isJudgeDemoActive()) {
+    return resolveDemoDetail()
   }
 
-  const today = new Date().toISOString().slice(0, 10)
-  const { data: eventsData, error: eventsError } = await supabase
-    .from('events')
-    .select(
-      `
-      *,
-      organisation:organisations(id, slug, name, type, department),
-      venue:venues(id, slug, name, building, venue_type)
-    `,
-    )
-    .eq('organisation_id', (orgData as OrganisationRecord).id)
-    .in('status', ['approved', 'published'])
-    .gte('event_date', today)
-    .order('event_date', { ascending: true })
+  try {
+    const { data: orgData, error: orgError } = await supabase
+      .from('organisations')
+      .select(
+        `
+        *,
+        members:organisation_members(
+          id,
+          organisation_id,
+          profile_id,
+          member_role,
+          profile:profiles(id, full_name, email, department)
+        )
+      `,
+      )
+      .or(`id.eq.${slugOrId},slug.eq.${slugOrId}`)
+      .maybeSingle()
 
-  if (eventsError) throw new Error(eventsError.message)
+    if (orgError) return resolveDemoDetail()
+    if (!orgData) {
+      const demoFallback = resolveDemoDetail()
+      if (demoFallback.organisation) return demoFallback
+      return { organisation: null, upcomingEvents: [], fromDatabase: true }
+    }
 
-  return {
-    organisation: orgData as OrganisationRecord,
-    upcomingEvents: (eventsData ?? []) as EventRecord[],
-    fromDatabase: true,
+    const today = new Date().toISOString().slice(0, 10)
+    const { data: eventsData, error: eventsError } = await supabase
+      .from('events')
+      .select(
+        `
+        *,
+        organisation:organisations(id, slug, name, type, department),
+        venue:venues(id, slug, name, building, venue_type)
+      `,
+      )
+      .eq('organisation_id', (orgData as OrganisationRecord).id)
+      .in('status', ['approved', 'published'])
+      .gte('event_date', today)
+      .order('event_date', { ascending: true })
+
+    if (eventsError) return resolveDemoDetail()
+
+    return {
+      organisation: orgData as OrganisationRecord,
+      upcomingEvents: (eventsData ?? []) as EventRecord[],
+      fromDatabase: true,
+    }
+  } catch {
+    return resolveDemoDetail()
   }
 }
 

@@ -187,8 +187,8 @@ export function CreateEventModal({
                 <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#092C2B]" />
                 <span>
                   Local session preview: events added here appear immediately in
-                  Discover Events for this session. For database persistence,
-                  sign in as a Coordinator with Supabase configured.
+                  Discover Events for this session. For full approval and
+                  publication, create events from the Coordinator Portal.
                 </span>
               </div>
 

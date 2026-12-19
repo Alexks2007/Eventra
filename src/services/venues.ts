@@ -14,14 +14,20 @@ export async function fetchVenues(): Promise<{
     return { venues: getDemoVenues(), fromDatabase: false }
   }
 
-  const { data, error } = await supabase
-    .from('venues')
-    .select('*')
-    .order('building', { ascending: true })
-    .order('name', { ascending: true })
+  try {
+    const { data, error } = await supabase
+      .from('venues')
+      .select('*')
+      .order('building', { ascending: true })
+      .order('name', { ascending: true })
 
-  if (error) throw new Error(error.message)
-  return { venues: (data ?? []) as VenueRecord[], fromDatabase: true }
+    if (error || !data || data.length === 0) {
+      return { venues: getDemoVenues(), fromDatabase: false }
+    }
+    return { venues: data as VenueRecord[], fromDatabase: true }
+  } catch {
+    return { venues: getDemoVenues(), fromDatabase: false }
+  }
 }
 
 export interface VenueConflict {

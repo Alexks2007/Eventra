@@ -4,6 +4,7 @@ import {
   CheckCircle2,
   MapPin,
   MessageSquare,
+  Phone,
   User,
   XCircle,
 } from 'lucide-react'
@@ -26,6 +27,7 @@ import {
   formatTime,
   getEventVenueName,
   getEventVenueSubline,
+  toCallableTelHref,
 } from '../lib/formatters'
 import { subscribeDemoStore } from '../services/demoStore'
 import {
@@ -432,6 +434,50 @@ export function FacultyDashboardPage({
                             ? ` • TeamUp (${selectedEvent.min_team_size}–${selectedEvent.max_team_size})`
                             : ''}
                         </p>
+
+                        {/* Event Contact Review */}
+                        <div className="mt-4 border border-[#092C2B]/15 bg-[#F3F1E8] p-3.5">
+                          <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#092C2B]/70">
+                            Event Contact (Verified for Publication Upon Approval)
+                          </p>
+                          <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-xs text-[#092C2B]">
+                            <span className="font-semibold">
+                              {selectedEvent.contact_person_name ||
+                                'Not specified'}
+                            </span>
+                            {selectedEvent.contact_phone ? (
+                              (() => {
+                                const telHref = toCallableTelHref(
+                                  selectedEvent.contact_phone,
+                                  selectedEvent.is_demo_contact,
+                                )
+                                return telHref ? (
+                                  <a
+                                    href={telHref}
+                                    className="inline-flex items-center gap-1.5 font-mono font-semibold text-[#092C2B] underline underline-offset-2 hover:text-[#315453]"
+                                  >
+                                    <Phone className="h-3.5 w-3.5" />
+                                    {selectedEvent.contact_phone}
+                                  </a>
+                                ) : (
+                                  <span className="inline-flex items-center gap-1.5 font-mono text-[#092C2B]/80">
+                                    <Phone className="h-3.5 w-3.5" />
+                                    {selectedEvent.contact_phone}
+                                    {selectedEvent.is_demo_contact && (
+                                      <span className="bg-[#092C2B]/10 px-1.5 py-0.5 text-[9px] uppercase">
+                                        Demo placeholder
+                                      </span>
+                                    )}
+                                  </span>
+                                )
+                              })()
+                            ) : (
+                              <span className="font-mono text-[#092C2B]/60">
+                                No phone provided
+                              </span>
+                            )}
+                          </div>
+                        </div>
 
                         <div className="mt-6 border-t border-[#092C2B]/15 pt-5">
                           <div className="flex items-center justify-between gap-2">

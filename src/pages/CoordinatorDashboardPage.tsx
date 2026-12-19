@@ -57,7 +57,7 @@ export function CoordinatorDashboardPage({
 }: {
   view?: CoordinatorView
 }) {
-  const { user, assignedOrganisation, notifications } = useAuth()
+  const { user, profile, assignedOrganisation, notifications } = useAuth()
   const [searchParams] = useSearchParams()
   const navigate = useNavigate()
 
@@ -361,6 +361,7 @@ export function CoordinatorDashboardPage({
                   inline
                   organisation={assignedOrganisation}
                   creatorId={user.id}
+                  creatorName={profile?.full_name}
                   editingEvent={inlineEditingEvent}
                   onClose={() => navigate('/coordinator/events')}
                   onSaved={() => {
@@ -643,6 +644,7 @@ export function CoordinatorDashboardPage({
           open={composerOpen}
           organisation={assignedOrganisation}
           creatorId={user.id}
+          creatorName={profile?.full_name}
           editingEvent={editingEvent}
           onClose={() => setComposerOpen(false)}
           onSaved={loadEvents}

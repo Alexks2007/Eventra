@@ -95,7 +95,7 @@ export function AuthPage() {
       }
       setInfoMessage(
         isDemoMode
-          ? `If an account exists for ${email.trim()}, password recovery will be sent once Supabase Auth is connected.`
+          ? `Password recovery is unavailable in demo mode. Please sign in with your demo credentials or use Explore Demo.`
           : `If an account exists for ${email.trim()}, a password reset link has been sent to your email.`,
       )
       return

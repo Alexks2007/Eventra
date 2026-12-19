@@ -58,13 +58,14 @@ begin
   insert into public.events (
     title, description, organisation_id, category, event_date, start_time, end_time,
     registration_deadline, venue_id, registration_type, max_participants, min_team_size, max_team_size,
-    additional_instructions, status, is_featured, created_by
+    additional_instructions, contact_person_name, contact_phone, is_demo_contact, status, is_featured, created_by
   ) values (
     'HackHorizon ''27: 24-Hour Campus Buildathon',
     'Flagship 24-hour product engineering marathon across AI systems, campus tooling, and sustainability.',
     v_cyberblitz_id, 'Hackathons', current_date + 14, '09:00', '21:00',
     now() + interval '12 days', v_gallery_id, 'team', 120, 2, 4,
     'Bring college ID cards and chargers. Problem statements unlock at 09:30 AM.',
+    'Nandini Nair', '+91 00000 00026', true,
     'published', true, v_coord_id
   ) returning id into v_event_hack;
 
@@ -72,12 +73,13 @@ begin
   insert into public.events (
     title, description, organisation_id, category, event_date, start_time, end_time,
     registration_deadline, venue_id, registration_type, max_participants, min_team_size, max_team_size,
-    status, created_by
+    contact_person_name, contact_phone, is_demo_contact, status, created_by
   ) values (
     'ZeroDay CTF: Cybersecurity Championship',
     'Jeopardy-style security challenge covering web exploitation, reverse engineering, and cryptography.',
     v_acm_id, 'Technical', current_date + 21, '09:30', '16:30',
     now() + interval '19 days', v_multimedia_id, 'team', 90, 1, 3,
+    'Sneha Thomas', '+91 00000 00008', true,
     'published', v_coord_id
   ) returning id into v_event_ctf;
 
@@ -85,12 +87,13 @@ begin
   insert into public.events (
     title, description, organisation_id, category, event_date, start_time, end_time,
     registration_deadline, venue_id, registration_type, max_participants, min_team_size, max_team_size,
-    status, created_by
+    contact_person_name, contact_phone, is_demo_contact, status, created_by
   ) values (
     'Distributed Systems & Go Microservices Lab',
     'Hands-on session covering gRPC APIs, container observability, and resilience patterns.',
     v_iedc_id, 'Workshops', current_date + 7, '14:00', '17:00',
     now() + interval '5 days', v_lh2_id, 'individual', 60, 1, 1,
+    'Rohan Varma', '+91 00000 00002', true,
     'published', v_coord_id
   ) returning id into v_event_workshop;
 
@@ -98,12 +101,13 @@ begin
   insert into public.events (
     title, description, organisation_id, category, event_date, start_time, end_time,
     registration_deadline, venue_id, registration_type, max_participants, min_team_size, max_team_size,
-    status, created_by
+    contact_person_name, contact_phone, is_demo_contact, status, created_by
   ) values (
     'Pravaaha Choreography & Rhythm Showcase',
     'Open-air evening dance and live stage showcase celebrating student performers.',
     v_pravahaa_id, 'Cultural', current_date + 10, '17:30', '20:30',
     now() + interval '9 days', v_amphi_id, 'team', 150, 4, 12,
+    'Riya Joseph', '+91 00000 00013', true,
     'published', v_coord_id
   ) returning id into v_event_dance;
 
@@ -111,13 +115,14 @@ begin
   insert into public.events (
     title, description, organisation_id, category, event_date, start_time, end_time,
     registration_deadline, venue_id, registration_type, max_participants, min_team_size, max_team_size,
-    additional_instructions, status, created_by
+    additional_instructions, contact_person_name, contact_phone, is_demo_contact, status, created_by
   ) values (
     'Applied Systems Design Sprint',
     'Half-day architecture teardown and prototyping sprint pending faculty sign-off.',
     v_cyberblitz_id, 'Competitions', current_date + 28, '10:00', '15:00',
     now() + interval '25 days', v_lh2_id, 'team', 80, 2, 3,
     'Requires lab projection setup.',
+    'Nandini Nair', '+91 00000 00027', true,
     'pending_approval', v_coord_id
   ) returning id into v_event_pending;
 

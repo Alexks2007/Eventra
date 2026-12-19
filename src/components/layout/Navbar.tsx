@@ -68,7 +68,6 @@ export function Navbar({ searchQuery = '', onSearchChange }: NavbarProps) {
     assignedOrganisation,
     notifications,
     unreadCount,
-    isDemoMode,
     isJudgeDemo,
     signOut,
     switchDemoAccount,
@@ -400,11 +399,6 @@ export function Navbar({ searchQuery = '', onSearchChange }: NavbarProps) {
                         <p className="mt-1 font-mono text-[10px] font-semibold uppercase text-[#092C2B]">
                           Org: {assignedOrganisation.name}
                         </p>
-                      )}
-                      {isDemoMode && (
-                        <span className="mt-1.5 inline-block bg-[#092C2B] px-2 py-0.5 font-mono text-[9px] font-semibold uppercase text-[#C6FF3D]">
-                          Frontend Demo Session
-                        </span>
                       )}
                     </div>
 

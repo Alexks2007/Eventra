@@ -91,10 +91,18 @@ export function ExploreEventsPage() {
       return
     }
     const currently = bookmarkIds.includes(eventId)
-    const nextState = await toggleBookmark(eventId, user.id, currently)
-    setBookmarkIds((prev) =>
-      nextState ? [...prev, eventId] : prev.filter((id) => id !== eventId),
-    )
+    try {
+      const nextState = await toggleBookmark(eventId, user.id, currently)
+      setBookmarkIds((prev) =>
+        nextState ? [...prev, eventId] : prev.filter((id) => id !== eventId),
+      )
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Could not update bookmark right now.',
+      )
+    }
   }
 
   const filteredEvents = useMemo(() => {

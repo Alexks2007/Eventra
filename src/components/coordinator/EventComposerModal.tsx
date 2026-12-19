@@ -2,10 +2,12 @@ import {
   AlertTriangle,
   CheckCircle2,
   Eye,
+  Phone,
   Upload,
   X,
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
+import { validateIndianPhone } from '../../lib/formatters'
 import {
   ALL_EVENT_CATEGORIES,
   createEvent,
@@ -33,6 +35,7 @@ interface EventComposerModalProps {
   inline?: boolean
   organisation: OrganisationRecord
   creatorId: string
+  creatorName?: string
   editingEvent: EventRecord | null
   onClose: () => void
   onSaved: () => void
@@ -49,6 +52,7 @@ export function EventComposerModal({
   inline = false,
   organisation,
   creatorId,
+  creatorName,
   editingEvent,
   onClose,
   onSaved,
@@ -109,6 +113,12 @@ export function EventComposerModal({
   )
   const [instructions, setInstructions] = useState(
     () => editingEvent?.additional_instructions ?? '',
+  )
+  const [contactPersonName, setContactPersonName] = useState(
+    () => editingEvent?.contact_person_name ?? creatorName ?? '',
+  )
+  const [contactPhone, setContactPhone] = useState(
+    () => editingEvent?.contact_phone ?? '',
   )
   const [posterUrl, setPosterUrl] = useState<string>(
     () => editingEvent?.poster_url ?? '',
@@ -231,6 +241,15 @@ export function EventComposerModal({
       setError('Minimum team size cannot exceed maximum team size.')
       return
     }
+    if (!contactPersonName.trim()) {
+      setError('Event contact person name is required.')
+      return
+    }
+    const phoneValidation = validateIndianPhone(contactPhone)
+    if (!phoneValidation.valid) {
+      setError(phoneValidation.error)
+      return
+    }
 
     setSubmitting(true)
     try {
@@ -267,6 +286,9 @@ export function EventComposerModal({
         min_team_size: teamupEnabled ? minTeamSize : 1,
         max_team_size: teamupEnabled ? maxTeamSize : 1,
         additional_instructions: instructions.trim() || null,
+        contact_person_name: contactPersonName.trim(),
+        contact_phone: phoneValidation.formatted,
+        is_demo_contact: false,
         status: targetStatus,
       }
 
@@ -355,6 +377,11 @@ export function EventComposerModal({
                   ? `External URL (${externalUrl || 'not set'})`
                   : `Platform (${maxParticipants} max)`}{' '}
                 • TeamUp: {teamupEnabled ? `Enabled (${minTeamSize}–${maxTeamSize})` : 'Disabled'}
+              </p>
+              <p className="mt-2 font-mono text-xs text-[#092C2B]/80">
+                Event Contact:{' '}
+                {contactPersonName.trim() || 'Not specified'} •{' '}
+                {contactPhone.trim() || 'Phone required'}
               </p>
             </div>
           </div>
@@ -707,6 +734,61 @@ export function EventComposerModal({
                 </div>
               </>
             )}
+          </div>
+
+          {/* Required Event Contact Section */}
+          <div className="border border-[#092C2B]/20 bg-white p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Phone className="h-4 w-4 text-[#092C2B]" />
+                <span className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#092C2B]">
+                  Event Contact *
+                </span>
+              </div>
+              <span className="font-mono text-[10px] text-[#092C2B]/65">
+                Published publicly only after Faculty approval
+              </span>
+            </div>
+
+            <div className="mt-3 grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <label
+                  htmlFor="event-contact-name"
+                  className="block font-mono text-[10px] font-semibold uppercase tracking-wider text-[#092C2B]"
+                >
+                  Contact Person Name *
+                </label>
+                <input
+                  id="event-contact-name"
+                  type="text"
+                  required
+                  value={contactPersonName}
+                  onChange={(e) => setContactPersonName(e.target.value)}
+                  placeholder="Coordinator or responsible student name"
+                  className="mt-1.5 h-10 w-full border border-[#092C2B]/25 bg-[#FAF9F4] px-3 text-sm text-[#092C2B] focus:border-[#092C2B] focus:bg-white focus:outline-none"
+                />
+              </div>
+              <div>
+                <label
+                  htmlFor="event-contact-phone"
+                  className="block font-mono text-[10px] font-semibold uppercase tracking-wider text-[#092C2B]"
+                >
+                  Contact Phone Number *
+                </label>
+                <input
+                  id="event-contact-phone"
+                  type="tel"
+                  required
+                  value={contactPhone}
+                  onChange={(e) => setContactPhone(e.target.value)}
+                  placeholder="+91 98765 43210"
+                  className="mt-1.5 h-10 w-full border border-[#092C2B]/25 bg-[#FAF9F4] px-3 text-sm text-[#092C2B] focus:border-[#092C2B] focus:bg-white focus:outline-none"
+                />
+                <p className="mt-1 font-mono text-[10px] text-[#092C2B]/60">
+                  Valid 10-digit Indian mobile number (e.g., +91 98765 43210)
+                </p>
+              </div>
+            </div>
           </div>
 
           <div>

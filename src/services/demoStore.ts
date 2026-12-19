@@ -1,6 +1,7 @@
 import { CAMPUS_EVENTS, FEATURED_EVENT, TEAMUP_PREVIEWS } from '../data/events'
 import { getOrganizationById, ORGANIZATIONS } from '../data/organizations'
 import { VENUES } from '../data/venues'
+import { validateIndianPhone } from '../lib/formatters'
 import type {
   EventApprovalRecord,
   EventCategory,
@@ -214,11 +215,24 @@ function buildOrganisationsList(): OrganisationRecord[] {
   })
 }
 
+function parseTeamSizeBounds(teamSize?: string): { min: number; max: number } {
+  if (!teamSize) return { min: 1, max: 1 }
+  const nums = teamSize.match(/\d+/g)?.map(Number) ?? []
+  if (nums.length >= 2) {
+    return { min: nums[0], max: Math.max(nums[0], nums[1]) }
+  }
+  if (nums.length === 1) {
+    return { min: nums[0], max: nums[0] }
+  }
+  return { min: 2, max: 4 }
+}
+
 function mapSampleToEventRecord(
   sample: CampusEvent,
   isFeatured = false,
 ): EventRecord {
   const isoDate = sample.isoDate ?? '2027-02-01'
+  const teamBounds = parseTeamSizeBounds(sample.teamSize)
   const org = getOrganizationById(sample.organizationId)
   const orgId = org?.id ?? sample.organizationId?.trim() ?? ''
   const sel = sample.venueSelection
@@ -252,9 +266,12 @@ function mapSampleToEventRecord(
     registration_type: sample.teamSize ? 'team' : 'individual',
     teamup_enabled: Boolean(sample.teamSize),
     max_participants: 120,
-    min_team_size: sample.teamSize ? 2 : 1,
-    max_team_size: sample.teamSize ? 4 : 1,
+    min_team_size: teamBounds.min,
+    max_team_size: teamBounds.max,
     additional_instructions: null,
+    contact_person_name: sample.contactPerson ?? null,
+    contact_phone: sample.contactPhone ?? null,
+    is_demo_contact: Boolean(sample.isDemoContact),
     status: 'published',
     is_featured: isFeatured,
     created_by: orgId ? `sample-coord-${orgId}` : 'sample',
@@ -301,6 +318,8 @@ function buildHistoricalDemoEvent(params: {
   maxTeamSize: number
   maxParticipants: number
   registrationCount: number
+  contactPersonName: string
+  contactPhone: string
 }): EventRecord {
   const org = getOrganizationById(params.organisationId)
   const venue = VENUE_BY_ID.get(params.venueId) ?? null
@@ -327,6 +346,9 @@ function buildHistoricalDemoEvent(params: {
     min_team_size: params.minTeamSize,
     max_team_size: params.maxTeamSize,
     additional_instructions: null,
+    contact_person_name: params.contactPersonName,
+    contact_phone: params.contactPhone,
+    is_demo_contact: true,
     status: 'published',
     is_featured: false,
     is_historical_demo: true,
@@ -374,6 +396,8 @@ const INITIAL_HISTORICAL_EVENTS: EventRecord[] = [
     maxTeamSize: 2,
     maxParticipants: 90,
     registrationCount: 74,
+    contactPersonName: 'Aditya Kurian',
+    contactPhone: '+91 00000 00020',
   }),
   buildHistoricalDemoEvent({
     id: 'past-rhythm-fest-2026',
@@ -392,6 +416,8 @@ const INITIAL_HISTORICAL_EVENTS: EventRecord[] = [
     maxTeamSize: 10,
     maxParticipants: 120,
     registrationCount: 96,
+    contactPersonName: 'Riya Joseph',
+    contactPhone: '+91 00000 00021',
   }),
   buildHistoricalDemoEvent({
     id: 'past-circuit-clash-2026',
@@ -410,6 +436,8 @@ const INITIAL_HISTORICAL_EVENTS: EventRecord[] = [
     maxTeamSize: 3,
     maxParticipants: 60,
     registrationCount: 52,
+    contactPersonName: 'Gautham Krishnan',
+    contactPhone: '+91 00000 00022',
   }),
   buildHistoricalDemoEvent({
     id: 'past-green-earth-drive-2026',
@@ -428,6 +456,8 @@ const INITIAL_HISTORICAL_EVENTS: EventRecord[] = [
     maxTeamSize: 1,
     maxParticipants: 150,
     registrationCount: 132,
+    contactPersonName: 'Lakshmi Pillai',
+    contactPhone: '+91 00000 00023',
   }),
   buildHistoricalDemoEvent({
     id: 'past-battle-of-brains-2026',
@@ -446,6 +476,8 @@ const INITIAL_HISTORICAL_EVENTS: EventRecord[] = [
     maxTeamSize: 2,
     maxParticipants: 80,
     registrationCount: 68,
+    contactPersonName: 'Nikhil Varghese',
+    contactPhone: '+91 00000 00024',
   }),
   buildHistoricalDemoEvent({
     id: 'past-startup-spark-2026',
@@ -464,6 +496,8 @@ const INITIAL_HISTORICAL_EVENTS: EventRecord[] = [
     maxTeamSize: 1,
     maxParticipants: 100,
     registrationCount: 84,
+    contactPersonName: 'Siddharth Nair',
+    contactPhone: '+91 00000 00025',
   }),
 ]
 
@@ -492,6 +526,9 @@ const INITIAL_WORKFLOW_EVENTS: EventRecord[] = [
     min_team_size: 2,
     max_team_size: 3,
     additional_instructions: 'Bring laptops with Git and Docker pre-installed.',
+    contact_person_name: 'Nandini Nair',
+    contact_phone: '+91 00000 00017',
+    is_demo_contact: true,
     status: 'pending_approval',
     is_featured: false,
     created_by: 'demo-coord-cyberblitz',
@@ -538,6 +575,9 @@ const INITIAL_WORKFLOW_EVENTS: EventRecord[] = [
     min_team_size: 1,
     max_team_size: 1,
     additional_instructions: null,
+    contact_person_name: 'Nandini Nair',
+    contact_phone: '+91 00000 00018',
+    is_demo_contact: true,
     status: 'draft',
     is_featured: false,
     created_by: 'demo-coord-cyberblitz',
@@ -583,6 +623,9 @@ const INITIAL_WORKFLOW_EVENTS: EventRecord[] = [
     min_team_size: 1,
     max_team_size: 1,
     additional_instructions: 'Bring a one-line problem statement if pitching.',
+    contact_person_name: 'Rohan Varma',
+    contact_phone: '+91 00000 00019',
+    is_demo_contact: true,
     status: 'pending_approval',
     is_featured: false,
     created_by: 'demo-coord-iedc',
@@ -1252,7 +1295,21 @@ export function getDemoPublishedEvents(): EventRecord[] {
 
 export function getDemoEventById(id: string): EventRecord | null {
   const found = state.events.find((e) => e.id === id)
-  return found ? enrichEvent(found) : null
+  if (!found) return null
+  if (found.status !== 'approved' && found.status !== 'published') {
+    const current = state.accounts.find(
+      (a) => a.profile.id === state.currentUserId,
+    )
+    const isAuthorizedOrgReviewerOrCreator =
+      Boolean(current) &&
+      (found.created_by === current!.profile.id ||
+        ((current!.role === 'coordinator' || current!.role === 'faculty') &&
+          current!.assignedOrganisationId === found.organisation_id))
+    if (!isAuthorizedOrgReviewerOrCreator) {
+      return null
+    }
+  }
+  return enrichEvent(found)
 }
 
 export function getDemoOrganisationEvents(orgId: string): EventRecord[] {
@@ -1297,6 +1354,9 @@ export interface DemoEventPayload {
   min_team_size: number
   max_team_size: number
   additional_instructions: string | null
+  contact_person_name: string
+  contact_phone: string
+  is_demo_contact?: boolean
   status: Extract<EventStatus, 'draft' | 'pending_approval'>
 }
 
@@ -1304,6 +1364,13 @@ export function createDemoEvent(
   payload: DemoEventPayload,
   createdBy: string,
 ): EventRecord {
+  if (!payload.contact_person_name?.trim()) {
+    throw new Error('Event contact person name is required.')
+  }
+  const phoneValidation = validateIndianPhone(payload.contact_phone ?? '')
+  if (!phoneValidation.valid) {
+    throw new Error(phoneValidation.error)
+  }
   if (payload.venue_id) {
     const conflicts = checkDemoVenueConflicts({
       venueId: payload.venue_id,
@@ -1353,6 +1420,9 @@ export function createDemoEvent(
     min_team_size: payload.min_team_size,
     max_team_size: payload.max_team_size,
     additional_instructions: payload.additional_instructions,
+    contact_person_name: payload.contact_person_name.trim(),
+    contact_phone: phoneValidation.formatted,
+    is_demo_contact: Boolean(payload.is_demo_contact),
     status: payload.status,
     is_featured: false,
     created_by: createdBy,
@@ -1447,9 +1517,32 @@ export function updateDemoEvent(
   ) {
     throw new Error('Please select a valid organization from the official directory.')
   }
+
+  let nextContactName = current.contact_person_name ?? null
+  if (payload.contact_person_name !== undefined) {
+    if (!payload.contact_person_name.trim()) {
+      throw new Error('Event contact person name is required.')
+    }
+    nextContactName = payload.contact_person_name.trim()
+  }
+
+  let nextContactPhone = current.contact_phone ?? null
+  let nextIsDemoContact = current.is_demo_contact
+  if (payload.contact_phone !== undefined) {
+    const phoneValidation = validateIndianPhone(payload.contact_phone)
+    if (!phoneValidation.valid) {
+      throw new Error(phoneValidation.error)
+    }
+    nextContactPhone = phoneValidation.formatted
+    nextIsDemoContact = Boolean(payload.is_demo_contact)
+  }
+
   const updated: EventRecord = {
     ...current,
     ...payload,
+    contact_person_name: nextContactName,
+    contact_phone: nextContactPhone,
+    is_demo_contact: nextIsDemoContact,
     organisation: resolveEventOrganisation(
       nextOrgId,
       payload.organisation_id !== undefined ? undefined : current.organisation,

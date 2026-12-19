@@ -144,3 +144,97 @@ export const EVENT_STATUS_LABELS: Record<EventStatus, string> = {
   published: 'Published',
   cancelled: 'Cancelled',
 }
+
+/**
+ * Validates a real 10-digit Indian mobile number (accepts optional +91 / 91 / 0 prefix).
+ * Rejects placeholder numbers (e.g. +91 00000 00001) on coordinator submissions.
+ */
+export function validateIndianPhone(raw: string):
+  | { valid: true; digits: string; formatted: string }
+  | { valid: false; error: string } {
+  const cleaned = raw.replace(/[\s\-()]/g, '')
+  if (!cleaned) {
+    return { valid: false, error: 'Contact phone number is required.' }
+  }
+
+  let digits = cleaned
+  if (digits.startsWith('+91')) {
+    digits = digits.slice(3)
+  } else if (digits.startsWith('91') && digits.length === 12) {
+    digits = digits.slice(2)
+  } else if (digits.startsWith('0') && digits.length === 11) {
+    digits = digits.slice(1)
+  }
+
+  if (!/^[6-9]\d{9}$/.test(digits)) {
+    return {
+      valid: false,
+      error:
+        'Enter a valid 10-digit Indian mobile number starting with 6–9 (e.g., +91 98765 43210).',
+    }
+  }
+
+  return {
+    valid: true,
+    digits,
+    formatted: `+91 ${digits.slice(0, 5)} ${digits.slice(5)}`,
+  }
+}
+
+/**
+ * Returns a clickable `tel:` URI only for verified non-demo contact numbers.
+ * Placeholder demo numbers are never marked callable.
+ */
+export function toCallableTelHref(
+  phone?: string | null,
+  isDemoContact?: boolean,
+): string | null {
+  if (isDemoContact || !phone) return null
+  const result = validateIndianPhone(phone)
+  if (!result.valid) return null
+  return `tel:+91${result.digits}`
+}
+
+const RAW_BACKEND_ERROR_PATTERNS = [
+  /supabase/i,
+  /postgres/i,
+  /pgrst/i,
+  /failed to fetch/i,
+  /networkerror/i,
+  /fetch failed/i,
+  /load failed/i,
+  /econnrefused/i,
+  /etimedout/i,
+  /enotfound/i,
+  /row-level security/i,
+  /violates .* constraint/i,
+  /duplicate key value/i,
+  /relation ".*" does not exist/i,
+  /\bjwt\b/i,
+  /\.env\.local/i,
+  /database connection/i,
+]
+
+/**
+ * Ensures raw database, network, or backend configuration errors never reach
+ * user-facing event screens while preserving actionable domain errors.
+ */
+export function sanitizeUserFacingMessage(
+  raw: string,
+  fallback = 'This action could not be completed right now. Please try again shortly.',
+): string {
+  const trimmed = raw.trim()
+  if (!trimmed) return fallback
+  if (RAW_BACKEND_ERROR_PATTERNS.some((pattern) => pattern.test(trimmed))) {
+    return fallback
+  }
+  return trimmed
+}
+
+export function toFriendlyActionError(
+  err: unknown,
+  fallback = 'This action could not be completed right now. Please try again shortly.',
+): Error {
+  const raw = err instanceof Error ? err.message : typeof err === 'string' ? err : ''
+  return new Error(sanitizeUserFacingMessage(raw, fallback))
+}

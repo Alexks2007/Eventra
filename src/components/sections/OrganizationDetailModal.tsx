@@ -156,7 +156,7 @@ export function OrganizationDetailModal({
               <div className="mt-6 flex flex-col-reverse items-stretch justify-between gap-3 border-t border-[#092C2B]/15 pt-5 sm:flex-row sm:items-center">
                 <span className="inline-flex items-center gap-1.5 text-xs text-[#092C2B]/70">
                   <Shield className="h-4 w-4 shrink-0 text-[#092C2B]" />
-                  Assignments sync from Supabase when connected.
+                  Faculty and coordinator assignments are managed per club each term.
                 </span>
 
                 <div className="flex items-center gap-2.5">

@@ -6,6 +6,7 @@ import {
   ExternalLink,
   Info,
   MapPin,
+  Phone,
   ShieldCheck,
   Users,
 } from 'lucide-react'
@@ -31,6 +32,7 @@ import {
   getEventVenueSubline,
   getRegistrationAvailability,
   isEventCompleted,
+  toCallableTelHref,
 } from '../lib/formatters'
 import {
   cancelRegistration,
@@ -72,23 +74,29 @@ export function EventDetailsPage() {
       setEvent(evt)
 
       if (evt && user) {
-        const [regs, bIds, teams] = await Promise.all([
-          fetchMyRegistrations(user.id),
-          fetchMyBookmarkIds(user.id),
-          evt.registration_type === 'team' ? fetchTeams(evt.id) : Promise.resolve([]),
-        ])
-        const activeReg =
-          regs.find(
-            (r) => r.event_id === evt.id && r.status === 'registered',
-          ) ?? null
-        setMyRegistration(activeReg)
-        setIsBookmarked(bIds.includes(evt.id))
+        try {
+          const [regs, bIds, teams] = await Promise.all([
+            fetchMyRegistrations(user.id),
+            fetchMyBookmarkIds(user.id),
+            evt.registration_type === 'team' ? fetchTeams(evt.id) : Promise.resolve([]),
+          ])
+          const activeReg =
+            regs.find(
+              (r) => r.event_id === evt.id && r.status === 'registered',
+            ) ?? null
+          setMyRegistration(activeReg)
+          setIsBookmarked(bIds.includes(evt.id))
 
-        const userTeams = teams.filter((t) =>
-          (t.members ?? []).some((m) => m.student_id === user.id),
-        )
-        setMyTeamsForEvent(userTeams)
-        if (userTeams[0]) setSelectedTeamId(userTeams[0].id)
+          const userTeams = teams.filter((t) =>
+            (t.members ?? []).some((m) => m.student_id === user.id),
+          )
+          setMyTeamsForEvent(userTeams)
+          if (userTeams[0]) setSelectedTeamId(userTeams[0].id)
+        } catch {
+          setMyRegistration(null)
+          setIsBookmarked(false)
+          setMyTeamsForEvent([])
+        }
       }
     } catch (err) {
       setError(
@@ -180,7 +188,7 @@ export function EventDetailsPage() {
           <div className="mt-6">
             <EmptyState
               title="Event not found"
-              description="This event does not exist, has not been published yet, or requires Supabase connection."
+              description="This event does not exist or is not currently available."
               action={
                 <LinkButton to="/explore" variant="primary" size="md">
                   Browse Events
@@ -327,6 +335,65 @@ export function EventDetailsPage() {
                   <p className="mt-1.5 text-sm text-[#092C2B]/85">
                     {event.additional_instructions}
                   </p>
+                </div>
+              )}
+
+              {/* Event Contact Section — Published ONLY after Faculty Approval */}
+              {event.status === 'approved' || event.status === 'published' ? (
+                (event.contact_person_name || event.contact_phone) && (
+                  <section
+                    aria-label="Event Contact"
+                    className="mt-6 rounded-xl border border-[#092C2B]/15 bg-[#FAF9F4] p-5"
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <p className="font-mono text-[10px] font-bold uppercase tracking-[0.16em] text-[#315453]">
+                        Event Contact
+                      </p>
+                      {event.is_demo_contact && (
+                        <span className="border border-[#092C2B]/20 bg-[#F3F1E8] px-2 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider text-[#315453]">
+                          Demo Contact
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="mt-3 flex flex-wrap items-center justify-between gap-4">
+                      <div>
+                        <p className="text-sm font-bold text-[#092C2B]">
+                          {event.contact_person_name || 'Event Coordinator'}
+                        </p>
+                        <p className="mt-0.5 text-xs text-[#315453]">
+                          Point of contact for event enquiries
+                        </p>
+                      </div>
+
+                      {event.contact_phone &&
+                        (() => {
+                          const telHref = toCallableTelHref(
+                            event.contact_phone,
+                            event.is_demo_contact,
+                          )
+                          return telHref ? (
+                            <a
+                              href={telHref}
+                              className="inline-flex items-center gap-2 border border-[#092C2B] bg-[#C6FF3D] px-4 py-2 font-mono text-xs font-bold text-[#092C2B] transition-colors hover:bg-[#D5FF6B]"
+                            >
+                              <Phone className="h-3.5 w-3.5" />
+                              {event.contact_phone}
+                            </a>
+                          ) : (
+                            <span className="inline-flex items-center gap-2 border border-[#092C2B]/20 bg-white px-4 py-2 font-mono text-xs font-semibold text-[#092C2B]/80">
+                              <Phone className="h-3.5 w-3.5 text-[#315453]" />
+                              {event.contact_phone}
+                            </span>
+                          )
+                        })()}
+                    </div>
+                  </section>
+                )
+              ) : (
+                <div className="mt-6 rounded-xl border border-[#092C2B]/15 bg-[#F3F1E8] px-4 py-3 text-xs text-[#315453]">
+                  Event contact details are withheld until Faculty approves this
+                  event.
                 </div>
               )}
 

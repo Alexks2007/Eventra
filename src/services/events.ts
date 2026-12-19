@@ -1,3 +1,4 @@
+import { toFriendlyActionError, validateIndianPhone } from '../lib/formatters'
 import { isSupabaseConfigured, requireSupabase, supabase } from '../lib/supabase'
 import {
   cancelDemoRegistration,
@@ -59,6 +60,9 @@ export interface UpsertEventPayload {
   min_team_size: number
   max_team_size: number
   additional_instructions: string | null
+  contact_person_name: string
+  contact_phone: string
+  is_demo_contact?: boolean
   status: Extract<EventStatus, 'draft' | 'pending_approval'>
 }
 
@@ -73,37 +77,41 @@ export async function fetchPublishedEvents(): Promise<EventRecord[]> {
     return getDemoPublishedEvents()
   }
 
-  const { data, error } = await supabase
-    .from('events')
-    .select(EVENT_SELECT)
-    .in('status', ['approved', 'published'])
-    .order('event_date', { ascending: true })
-    .order('start_time', { ascending: true })
+  try {
+    const { data, error } = await supabase
+      .from('events')
+      .select(EVENT_SELECT)
+      .in('status', ['approved', 'published'])
+      .order('event_date', { ascending: true })
+      .order('start_time', { ascending: true })
 
-  if (error) return getDemoPublishedEvents()
+    if (error) return getDemoPublishedEvents()
 
-  const dbEvents = (data ?? []) as EventRecord[]
-  if (dbEvents.length === 0) return getDemoPublishedEvents()
+    const dbEvents = (data ?? []) as EventRecord[]
+    if (dbEvents.length === 0) return getDemoPublishedEvents()
 
-  const { data: regRows } = await supabase
-    .from('registrations')
-    .select('event_id')
-    .eq('status', 'registered')
-    .in(
-      'event_id',
-      dbEvents.map((e) => e.id),
-    )
+    const { data: regRows } = await supabase
+      .from('registrations')
+      .select('event_id')
+      .eq('status', 'registered')
+      .in(
+        'event_id',
+        dbEvents.map((e) => e.id),
+      )
 
-  const counts = new Map<string, number>()
-  for (const row of regRows ?? []) {
-    const id = (row as { event_id: string }).event_id
-    counts.set(id, (counts.get(id) ?? 0) + 1)
+    const counts = new Map<string, number>()
+    for (const row of regRows ?? []) {
+      const id = (row as { event_id: string }).event_id
+      counts.set(id, (counts.get(id) ?? 0) + 1)
+    }
+
+    return dbEvents.map((event) => ({
+      ...event,
+      registration_count: counts.get(event.id) ?? 0,
+    }))
+  } catch {
+    return getDemoPublishedEvents()
   }
-
-  return dbEvents.map((event) => ({
-    ...event,
-    registration_count: counts.get(event.id) ?? 0,
-  }))
 }
 
 export async function fetchEventById(
@@ -113,25 +121,29 @@ export async function fetchEventById(
     return getDemoEventById(eventId)
   }
 
-  const { data, error } = await supabase
-    .from('events')
-    .select(EVENT_SELECT)
-    .eq('id', eventId)
-    .maybeSingle()
+  try {
+    const { data, error } = await supabase
+      .from('events')
+      .select(EVENT_SELECT)
+      .eq('id', eventId)
+      .maybeSingle()
 
-  if (error || !data) {
+    if (error || !data) {
+      return getDemoEventById(eventId)
+    }
+
+    const { count } = await supabase
+      .from('registrations')
+      .select('*', { count: 'exact', head: true })
+      .eq('event_id', eventId)
+      .eq('status', 'registered')
+
+    return {
+      ...(data as EventRecord),
+      registration_count: count ?? 0,
+    }
+  } catch {
     return getDemoEventById(eventId)
-  }
-
-  const { count } = await supabase
-    .from('registrations')
-    .select('*', { count: 'exact', head: true })
-    .eq('event_id', eventId)
-    .eq('status', 'registered')
-
-  return {
-    ...(data as EventRecord),
-    registration_count: count ?? 0,
   }
 }
 
@@ -231,6 +243,14 @@ export async function createEvent(
     return createDemoEvent(payload, createdBy)
   }
 
+  if (!payload.contact_person_name?.trim()) {
+    throw new Error('Event contact person name is required.')
+  }
+  const phoneValidation = validateIndianPhone(payload.contact_phone ?? '')
+  if (!phoneValidation.valid) {
+    throw new Error(phoneValidation.error)
+  }
+
   const client = requireSupabase()
   const { data, error } = await client
     .from('events')
@@ -252,13 +272,16 @@ export async function createEvent(
       min_team_size: payload.min_team_size,
       max_team_size: payload.max_team_size,
       additional_instructions: payload.additional_instructions,
+      contact_person_name: payload.contact_person_name.trim(),
+      contact_phone: phoneValidation.formatted,
+      is_demo_contact: Boolean(payload.is_demo_contact),
       status: payload.status,
       created_by: createdBy,
     })
     .select(EVENT_SELECT)
     .single()
 
-  if (error) throw new Error(error.message)
+  if (error) throw toFriendlyActionError(error, 'Could not save event. Please try again.')
   return data as EventRecord
 }
 
@@ -270,15 +293,32 @@ export async function updateEvent(
     return updateDemoEvent(eventId, payload)
   }
 
+  const sanitizedPayload = { ...payload }
+  if (sanitizedPayload.contact_person_name !== undefined) {
+    if (!sanitizedPayload.contact_person_name.trim()) {
+      throw new Error('Event contact person name is required.')
+    }
+    sanitizedPayload.contact_person_name =
+      sanitizedPayload.contact_person_name.trim()
+  }
+  if (sanitizedPayload.contact_phone !== undefined) {
+    const phoneValidation = validateIndianPhone(sanitizedPayload.contact_phone)
+    if (!phoneValidation.valid) {
+      throw new Error(phoneValidation.error)
+    }
+    sanitizedPayload.contact_phone = phoneValidation.formatted
+    sanitizedPayload.is_demo_contact = Boolean(sanitizedPayload.is_demo_contact)
+  }
+
   const client = requireSupabase()
   const { data, error } = await client
     .from('events')
-    .update(payload)
+    .update(sanitizedPayload)
     .eq('id', eventId)
     .select(EVENT_SELECT)
     .single()
 
-  if (error) throw new Error(error.message)
+  if (error) throw toFriendlyActionError(error, 'Could not update event. Please try again.')
   return data as EventRecord
 }
 
@@ -300,7 +340,7 @@ export async function reviewEventSubmission(
     p_feedback: feedback?.trim() || null,
   })
 
-  if (error) throw new Error(error.message)
+  if (error) throw toFriendlyActionError(error, 'Could not submit review decision.')
   return data as EventRecord
 }
 
@@ -320,7 +360,7 @@ export async function registerForEvent(
     p_team_id: teamId ?? null,
   })
 
-  if (error) throw new Error(error.message)
+  if (error) throw toFriendlyActionError(error, 'Could not complete registration. Please try again.')
   return data as RegistrationRecord
 }
 
@@ -336,7 +376,7 @@ export async function cancelRegistration(registrationId: string): Promise<void> 
     .update({ status: 'cancelled' })
     .eq('id', registrationId)
 
-  if (error) throw new Error(error.message)
+  if (error) throw toFriendlyActionError(error, 'Could not cancel registration. Please try again.')
 }
 
 export async function fetchMyRegistrations(
@@ -390,13 +430,17 @@ export async function fetchMyBookmarkIds(studentId: string): Promise<string[]> {
     return getDemoBookmarkIds(studentId)
   }
 
-  const { data, error } = await supabase
-    .from('bookmarks')
-    .select('event_id')
-    .eq('student_id', studentId)
+  try {
+    const { data, error } = await supabase
+      .from('bookmarks')
+      .select('event_id')
+      .eq('student_id', studentId)
 
-  if (error) throw new Error(error.message)
-  return (data ?? []).map((row) => (row as { event_id: string }).event_id)
+    if (error) return []
+    return (data ?? []).map((row) => (row as { event_id: string }).event_id)
+  } catch {
+    return []
+  }
 }
 
 export async function toggleBookmark(

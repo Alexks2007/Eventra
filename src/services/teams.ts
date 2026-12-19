@@ -1,3 +1,4 @@
+import { toFriendlyActionError } from '../lib/formatters'
 import { isSupabaseConfigured, requireSupabase, supabase } from '../lib/supabase'
 import {
   closeDemoTeamRecruitment,
@@ -41,21 +42,25 @@ export async function fetchTeams(eventId?: string): Promise<TeamRecord[]> {
     return getDemoTeams(eventId)
   }
 
-  let query = supabase
-    .from('teams')
-    .select(TEAM_SELECT)
-    .order('created_at', { ascending: false })
+  try {
+    let query = supabase
+      .from('teams')
+      .select(TEAM_SELECT)
+      .order('created_at', { ascending: false })
 
-  if (eventId) {
-    query = query.eq('event_id', eventId)
+    if (eventId) {
+      query = query.eq('event_id', eventId)
+    }
+
+    const { data, error } = await query
+    if (error) return getDemoTeams(eventId)
+
+    const dbTeams = (data ?? []) as TeamRecord[]
+    if (dbTeams.length === 0 && !eventId) return getDemoTeams()
+    return dbTeams
+  } catch {
+    return getDemoTeams(eventId)
   }
-
-  const { data, error } = await query
-  if (error) return getDemoTeams(eventId)
-
-  const dbTeams = (data ?? []) as TeamRecord[]
-  if (dbTeams.length === 0 && !eventId) return getDemoTeams()
-  return dbTeams
 }
 
 export async function createTeam(params: {
@@ -86,7 +91,7 @@ export async function createTeam(params: {
     .select(TEAM_SELECT)
     .single()
 
-  if (error) throw new Error(error.message)
+  if (error) throw toFriendlyActionError(error, 'Could not create team. Please try again.')
   return data as TeamRecord
 }
 
@@ -117,7 +122,7 @@ export async function requestToJoinTeam(params: {
     if (error.code === '23505') {
       throw new Error('You have already sent a join request to this team.')
     }
-    throw new Error(error.message)
+    throw toFriendlyActionError(error, 'Could not send join request. Please try again.')
   }
   return data as TeamJoinRequestRecord
 }
@@ -137,7 +142,7 @@ export async function respondToJoinRequest(
     p_decision: decision,
   })
 
-  if (error) throw new Error(error.message)
+  if (error) throw toFriendlyActionError(error, 'Could not update join request.')
 }
 
 export async function leaveTeam(
@@ -156,7 +161,7 @@ export async function leaveTeam(
     .eq('team_id', teamId)
     .eq('student_id', studentId)
 
-  if (error) throw new Error(error.message)
+  if (error) throw toFriendlyActionError(error, 'Could not leave team. Please try again.')
 }
 
 export async function updateTeam(params: {
@@ -187,7 +192,7 @@ export async function updateTeam(params: {
     .select(TEAM_SELECT)
     .single()
 
-  if (error) throw new Error(error.message)
+  if (error) throw toFriendlyActionError(error, 'Could not update team details.')
   return data as TeamRecord
 }
 
@@ -208,7 +213,7 @@ export async function removeTeamMember(
     .eq('team_id', teamId)
     .eq('student_id', memberStudentId)
 
-  if (error) throw new Error(error.message)
+  if (error) throw toFriendlyActionError(error, 'Could not remove team member.')
 }
 
 export async function closeTeamRecruitment(teamId: string): Promise<void> {
@@ -223,5 +228,5 @@ export async function closeTeamRecruitment(teamId: string): Promise<void> {
     .update({ is_open: false })
     .eq('id', teamId)
 
-  if (error) throw new Error(error.message)
+  if (error) throw toFriendlyActionError(error, 'Could not update recruitment status.')
 }

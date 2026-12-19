@@ -103,6 +103,9 @@ export interface EventRecord {
   min_team_size: number
   max_team_size: number
   additional_instructions: string | null
+  contact_person_name?: string | null
+  contact_phone?: string | null
+  is_demo_contact?: boolean
   status: EventStatus
   is_featured: boolean
   is_historical_demo?: boolean

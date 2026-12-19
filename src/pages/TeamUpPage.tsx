@@ -1148,14 +1148,14 @@ export function TeamUpPage() {
                     <EmptyState
                       title={
                         !canUseTeamUp
-                          ? 'Connect Supabase to use TeamUp'
+                          ? 'TeamUp squads unavailable'
                           : teams.length > 0
                             ? 'No matching squads found'
                             : 'No teams created yet'
                       }
                       description={
                         !canUseTeamUp
-                          ? 'Configure Supabase in .env.local to browse squads, create teams, and manage join requests.'
+                          ? 'Squad listings are temporarily unavailable. Please try again in a moment.'
                           : teams.length > 0
                             ? 'Clear filters to view all squads, or launch a new team for your event.'
                             : 'Be the first to start a squad for an upcoming team-based competition.'

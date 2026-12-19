@@ -80,8 +80,8 @@ export function Footer() {
                 Campus Edition
               </h3>
               <p className="mt-4 text-xs leading-relaxed text-[#092C2B]/70">
-                Sample campus event listings are displayed alongside live
-                Supabase data when connected.
+                Centralized campus event discovery, club directory, venues, and
+                TeamUp squad matching for RSET students.
               </p>
             </div>
           </div>

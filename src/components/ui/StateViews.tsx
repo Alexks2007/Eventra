@@ -1,5 +1,6 @@
 import { AlertCircle, Inbox } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { sanitizeUserFacingMessage } from '../../lib/formatters'
 import { Button } from './Button'
 
 export function SkeletonCardGrid({ count = 6 }: { count?: number }) {
@@ -56,6 +57,7 @@ export function ErrorBanner({
   message: string
   onRetry?: () => void
 }) {
+  const safeMessage = sanitizeUserFacingMessage(message)
   return (
     <div
       role="alert"
@@ -63,7 +65,7 @@ export function ErrorBanner({
     >
       <div className="flex items-center gap-2.5">
         <AlertCircle className="h-4 w-4 shrink-0 text-red-700" />
-        <span>{message}</span>
+        <span>{safeMessage}</span>
       </div>
       {onRetry && (
         <Button variant="secondary" size="sm" onClick={onRetry}>

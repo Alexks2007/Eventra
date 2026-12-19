@@ -35,7 +35,6 @@ export function OrganisationsPage() {
   const [organisations, setOrganisations] = useState<OrganisationRecord[]>([])
   const [selectedOrg, setSelectedOrg] = useState<OrganisationRecord | null>(null)
   const [upcomingEvents, setUpcomingEvents] = useState<EventRecord[]>([])
-  const [fromDatabase, setFromDatabase] = useState(false)
 
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedType, setSelectedType] = useState<'All' | OrganisationType>('All')
@@ -53,13 +52,11 @@ export function OrganisationsPage() {
           if (!active) return
           setSelectedOrg(res.organisation)
           setUpcomingEvents(res.upcomingEvents)
-          setFromDatabase(res.fromDatabase)
         } else {
           const res = await fetchOrganisations()
           if (!active) return
           setOrganisations(res.organisations)
           setSelectedOrg(null)
-          setFromDatabase(res.fromDatabase)
         }
       } catch (err) {
         if (active) {
@@ -172,10 +169,7 @@ export function OrganisationsPage() {
                       Assigned Faculty
                     </div>
                     <p className="mt-2 text-sm font-bold text-[#092C2B]">
-                      {faculty?.profile?.full_name ||
-                        (fromDatabase
-                          ? 'No faculty assigned yet'
-                          : 'Assigned in Supabase organisation_members')}
+                      {faculty?.profile?.full_name || 'Not assigned yet'}
                     </p>
                     {faculty?.profile?.email && (
                       <p className="text-xs text-[#315453]">
@@ -202,9 +196,7 @@ export function OrganisationsPage() {
                       </ul>
                     ) : (
                       <p className="mt-2 text-sm font-semibold text-[#315453]">
-                        {fromDatabase
-                          ? 'No coordinator assigned yet'
-                          : 'Assigned in Supabase organisation_members'}
+                        Not assigned yet
                       </p>
                     )}
                   </div>
@@ -225,11 +217,7 @@ export function OrganisationsPage() {
                   ) : (
                     <EmptyState
                       title="No upcoming published events"
-                      description={
-                        fromDatabase
-                          ? `Approved upcoming events hosted by ${selectedOrg.name} will appear here.`
-                          : 'Connect Supabase to view upcoming events hosted by this organisation.'
-                      }
+                      description={`Approved upcoming events hosted by ${selectedOrg.name} will appear here.`}
                     />
                   )}
                 </div>

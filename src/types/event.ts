@@ -36,6 +36,9 @@ export interface CampusEvent {
   imageUrl: string
   imageAlt: string
   teamSize?: string
+  contactPerson?: string
+  contactPhone?: string
+  isDemoContact?: boolean
   fromDatabase?: boolean
 }
 

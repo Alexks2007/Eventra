@@ -35,7 +35,7 @@ export const EVENT_IMAGE_BY_ID: Record<string, string> = {
   'electronauts-stack-attack': '/images/events/electronauts-stack-attack.jpg',
   'nss-green-campus': '/images/events/nss-green-campus.jpg',
   'csi-codestorm': '/images/events/csi-codestorm.jpg',
-  'acm-event-tbd': '/images/events/acm-event-tbd.jpg',
+  'acm-algorush': '/images/events/acm-algorush.jpg',
   'debate-club-great-campus-debate':
     '/images/events/debate-club-great-campus-debate.jpg',
   'articon-overtime-ai-bootcamp':
@@ -44,7 +44,7 @@ export const EVENT_IMAGE_BY_ID: Record<string, string> = {
   'malhaar-voice-hunt-27': '/images/events/malhaar-voice-hunt-27.jpg',
   'pravahaa-step-up': '/images/events/pravahaa-step-up.jpg',
   'apptronics-roborumble': '/images/events/apptronics-roborumble.jpg',
-  'itrax-c-tech-quiz': '',
+  'itrax-c-tech-quiz': '/images/events/itrax-c-tech-quiz.jpg',
   'eluxtra-powerplay': '/images/events/eluxtra-powerplay.jpg',
 }
 
@@ -80,6 +80,9 @@ export const CAMPUS_EVENTS: CampusEvent[] = [
     imageUrl: EVENT_IMAGE_BY_ID['ieee-circuitverse'],
     imageAlt: 'Electronic circuit board and microcontroller components on a lab bench',
     teamSize: '2–3 members',
+    contactPerson: 'Anjali Menon',
+    contactPhone: '+91 00000 00001',
+    isDemoContact: true,
   },
   {
     id: 'iedc-hacksus',
@@ -98,6 +101,9 @@ export const CAMPUS_EVENTS: CampusEvent[] = [
     imageUrl: EVENT_IMAGE_BY_ID['iedc-hacksus'],
     imageAlt: 'Students collaborating with laptops during a campus hackathon',
     teamSize: '2–4 members',
+    contactPerson: 'Rohan Varma',
+    contactPhone: '+91 00000 00002',
+    isDemoContact: true,
   },
   {
     id: 'iic-start-it-up',
@@ -115,6 +121,9 @@ export const CAMPUS_EVENTS: CampusEvent[] = [
       'Turn raw ideas into testable venture concepts in an interactive startup workshop led by IIC mentors. Learn practical customer discovery, lean validation, and pitch storytelling frameworks.',
     imageUrl: EVENT_IMAGE_BY_ID['iic-start-it-up'],
     imageAlt: 'Students participating in a hands-on campus workshop session',
+    contactPerson: 'Siddharth Nair',
+    contactPhone: '+91 00000 00003',
+    isDemoContact: true,
   },
   {
     id: 'cyberblitz-breachpoint-ctf',
@@ -133,6 +142,9 @@ export const CAMPUS_EVENTS: CampusEvent[] = [
     imageUrl: EVENT_IMAGE_BY_ID['cyberblitz-breachpoint-ctf'],
     imageAlt: 'Cybersecurity terminal and network visualization setup',
     teamSize: '1–3 members',
+    contactPerson: 'Nandini Nair',
+    contactPhone: '+91 00000 00004',
+    isDemoContact: true,
   },
   {
     id: 'electronauts-stack-attack',
@@ -151,6 +163,9 @@ export const CAMPUS_EVENTS: CampusEvent[] = [
     imageUrl: EVENT_IMAGE_BY_ID['electronauts-stack-attack'],
     imageAlt: 'Engineering workbench with electronics hardware and instruments',
     teamSize: '2–3 members',
+    contactPerson: 'Gautham Krishnan',
+    contactPhone: '+91 00000 00005',
+    isDemoContact: true,
   },
   {
     id: 'nss-green-campus',
@@ -168,6 +183,9 @@ export const CAMPUS_EVENTS: CampusEvent[] = [
       'Join fellow students for a hands-on campus sustainability initiative featuring waste-audit walks, sapling drives, and zero-waste awareness stations. Contribute directly to greener shared spaces across RSET.',
     imageUrl: EVENT_IMAGE_BY_ID['nss-green-campus'],
     imageAlt: 'Students and volunteers supporting a campus greenery initiative',
+    contactPerson: 'Lakshmi Pillai',
+    contactPhone: '+91 00000 00006',
+    isDemoContact: true,
   },
   {
     id: 'csi-codestorm',
@@ -186,23 +204,31 @@ export const CAMPUS_EVENTS: CampusEvent[] = [
     imageUrl: EVENT_IMAGE_BY_ID['csi-codestorm'],
     imageAlt: 'Programming code displayed on a monitor during a coding challenge',
     teamSize: '1–2 members',
+    contactPerson: 'Aditya Kurian',
+    contactPhone: '+91 00000 00007',
+    isDemoContact: true,
   },
   {
-    id: 'acm-event-tbd',
-    title: 'Event Title to Be Decided (Placeholder)',
+    id: 'acm-algorush',
+    title: 'AlgoRush – Competitive Programming Challenge',
     category: 'Technical',
-    date: 'TBD • Spring 2027',
+    date: 'Feb 05, 2027',
     isoDate: '2027-02-05',
-    time: 'TBD',
+    time: '09:00 AM',
     ...resolveRegisteredVenue('lecture-hall-1'),
     organizer: 'ACM',
     organizationId: 'acm',
-    status: 'Waitlist Open',
-    seatsInfo: 'Details pending',
+    status: 'Registration Open',
+    seatsInfo: '120 participants',
     summary:
-      'Upcoming ACM chapter event — topic, format, and registration guidelines will be announced once finalized. Join the waitlist to receive updates when details go live.',
-    imageUrl: EVENT_IMAGE_BY_ID['acm-event-tbd'],
-    imageAlt: 'Placeholder visual for upcoming ACM campus event',
+      'Put your problem-solving skills to the test at AlgoRush! Solve algorithmic challenges, tackle programming puzzles, and compete against fellow students in a timed coding competition. Test your logic, optimise your solutions, and prove your coding skills.',
+    imageUrl: EVENT_IMAGE_BY_ID['acm-algorush'],
+    imageAlt:
+      'Indian college students competing in pairs on laptops during the AlgoRush coding challenge',
+    teamSize: '1–2 members',
+    contactPerson: 'Sneha Thomas',
+    contactPhone: '+91 00000 00008',
+    isDemoContact: true,
   },
   {
     id: 'debate-club-great-campus-debate',
@@ -221,6 +247,9 @@ export const CAMPUS_EVENTS: CampusEvent[] = [
     imageUrl: EVENT_IMAGE_BY_ID['debate-club-great-campus-debate'],
     imageAlt: 'Speaker addressing an audience from a podium during a campus debate',
     teamSize: '2 members',
+    contactPerson: 'Varun Warrier',
+    contactPhone: '+91 00000 00009',
+    isDemoContact: true,
   },
   {
     id: 'articon-overtime-ai-bootcamp',
@@ -238,6 +267,9 @@ export const CAMPUS_EVENTS: CampusEvent[] = [
       'Dive into three days of guided labs covering neural workflows, applied generative AI tooling, and end-to-end mini-projects. Walk away with hands-on code and a working prototype built during the bootcamp.',
     imageUrl: EVENT_IMAGE_BY_ID['articon-overtime-ai-bootcamp'],
     imageAlt: 'Creative and technical AI bootcamp workspace',
+    contactPerson: 'Devika Rajesh',
+    contactPhone: '+91 00000 00010',
+    isDemoContact: true,
   },
   {
     id: 'quiz-club-brainbrawl',
@@ -256,6 +288,9 @@ export const CAMPUS_EVENTS: CampusEvent[] = [
     imageUrl: EVENT_IMAGE_BY_ID['quiz-club-brainbrawl'],
     imageAlt: 'Quiz participants collaborating over question sheets',
     teamSize: '2 members',
+    contactPerson: 'Nikhil Varghese',
+    contactPhone: '+91 00000 00011',
+    isDemoContact: true,
   },
   {
     id: 'malhaar-voice-hunt-27',
@@ -273,6 +308,9 @@ export const CAMPUS_EVENTS: CampusEvent[] = [
       "Showcase your vocal range and stage presence at RSET's signature singing competition under open-air amphitheatre lights. Perform across audition and finale rounds spanning acoustic, classical, and contemporary styles.",
     imageUrl: EVENT_IMAGE_BY_ID['malhaar-voice-hunt-27'],
     imageAlt: 'Stage microphone and warm concert lighting for Voice Hunt 27',
+    contactPerson: 'Gayathri Suresh',
+    contactPhone: '+91 00000 00012',
+    isDemoContact: true,
   },
   {
     id: 'pravahaa-step-up',
@@ -291,6 +329,9 @@ export const CAMPUS_EVENTS: CampusEvent[] = [
     imageUrl: EVENT_IMAGE_BY_ID['pravahaa-step-up'],
     imageAlt: 'Dynamic stage lighting for the Step Up dance competition',
     teamSize: '4–10 members',
+    contactPerson: 'Riya Joseph',
+    contactPhone: '+91 00000 00013',
+    isDemoContact: true,
   },
   {
     id: 'apptronics-roborumble',
@@ -309,6 +350,9 @@ export const CAMPUS_EVENTS: CampusEvent[] = [
     imageUrl: EVENT_IMAGE_BY_ID['apptronics-roborumble'],
     imageAlt: 'Autonomous robotics prototype prepared for track testing',
     teamSize: '2–4 members',
+    contactPerson: 'Vivek Sebastian',
+    contactPhone: '+91 00000 00014',
+    isDemoContact: true,
   },
   {
     id: 'itrax-c-tech-quiz',
@@ -327,6 +371,9 @@ export const CAMPUS_EVENTS: CampusEvent[] = [
     imageUrl: EVENT_IMAGE_BY_ID['itrax-c-tech-quiz'],
     imageAlt: 'Laptop and programming workspace for C Tech Quiz',
     teamSize: '2 members',
+    contactPerson: 'Keerthana Mathew',
+    contactPhone: '+91 00000 00015',
+    isDemoContact: true,
   },
   {
     id: 'eluxtra-powerplay',
@@ -345,6 +392,9 @@ export const CAMPUS_EVENTS: CampusEvent[] = [
     imageUrl: EVENT_IMAGE_BY_ID['eluxtra-powerplay'],
     imageAlt: 'Electrical engineering testing equipment and circuit setup',
     teamSize: '2–3 members',
+    contactPerson: 'Harishankar Mohan',
+    contactPhone: '+91 00000 00016',
+    isDemoContact: true,
   },
 ]
 
@@ -365,6 +415,9 @@ export const FEATURED_EVENT: FeaturedEvent = {
     'Forty-two hours of nonstop software and hardware prototyping, mentor clinics, and live pitch showcases hosted by IEDC at Gallery Hall.',
   imageUrl: EVENT_IMAGE_BY_ID['iedc-hacksus'],
   imageAlt: 'Keynote stage at a campus technology and hackathon auditorium',
+  contactPerson: 'Rohan Varma',
+  contactPhone: '+91 00000 00002',
+  isDemoContact: true,
   highlights: [
     '42-hour continuous campus build sprint',
     'Mentor feedback clinics & prototype review floor',

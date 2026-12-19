@@ -83,6 +83,9 @@ function mapDbEventToCampusEvent(record: EventRecord): CampusEvent {
       record.registration_type === 'team'
         ? `${record.min_team_size}–${record.max_team_size} members`
         : undefined,
+    contactPerson: record.contact_person_name ?? undefined,
+    contactPhone: record.contact_phone ?? undefined,
+    isDemoContact: record.is_demo_contact,
     fromDatabase: !record.id.startsWith('session-'),
   }
 }
