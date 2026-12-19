@@ -1,6 +1,7 @@
-import { Building2, Shield, UserCheck, Users, X } from 'lucide-react'
+import { Building2, Phone, Shield, UserCheck, Users, X } from 'lucide-react'
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect } from 'react'
+import { toCallableTelHref } from '../../lib/formatters'
 import type { Organization } from '../../types/organization'
 import { Button, LinkButton } from '../ui/Button'
 
@@ -128,22 +129,50 @@ export function OrganizationDetailModal({
                   </div>
 
                   {organization.assignedCoordinators.length > 0 ? (
-                    <ul className="mt-3 space-y-2">
-                      {organization.assignedCoordinators.map((coord) => (
-                        <li
-                          key={coord.id}
-                          className="flex items-center justify-between border-t border-[#092C2B]/10 pt-2 text-sm"
-                        >
-                          <span className="font-semibold text-[#092C2B]">
-                            {coord.name}
-                          </span>
-                          {coord.email && (
-                            <span className="font-mono text-xs text-[#092C2B]/65">
-                              {coord.email}
-                            </span>
-                          )}
-                        </li>
-                      ))}
+                    <ul className="mt-3 space-y-2.5">
+                      {organization.assignedCoordinators.map((coord) => {
+                        const telHref = toCallableTelHref(
+                          coord.phone,
+                          coord.isDemoPhone,
+                        )
+                        return (
+                          <li
+                            key={coord.id}
+                            className="flex flex-wrap items-center justify-between gap-2 border-t border-[#092C2B]/10 pt-2.5 text-sm"
+                          >
+                            <div>
+                              <span className="font-semibold text-[#092C2B]">
+                                {coord.name}
+                              </span>
+                              {coord.email && (
+                                <p className="font-mono text-xs text-[#092C2B]/65">
+                                  {coord.email}
+                                </p>
+                              )}
+                            </div>
+                            {coord.phone && (
+                              <div className="flex items-center gap-1.5 font-mono text-xs text-[#092C2B]">
+                                <Phone className="h-3.5 w-3.5 text-[#092C2B]/70" />
+                                {telHref ? (
+                                  <a
+                                    href={telHref}
+                                    className="font-medium underline decoration-[#092C2B]/35 underline-offset-2 hover:text-[#092C2B]/75"
+                                  >
+                                    {coord.phone}
+                                  </a>
+                                ) : (
+                                  <span>{coord.phone}</span>
+                                )}
+                                {coord.isDemoPhone && (
+                                  <span className="border border-[#092C2B]/20 bg-[#F3F1E8] px-1.5 py-0.5 text-[9px] uppercase tracking-wider text-[#092C2B]/70">
+                                    Demo
+                                  </span>
+                                )}
+                              </div>
+                            )}
+                          </li>
+                        )
+                      })}
                     </ul>
                   ) : (
                     <p className="mt-2 text-sm text-[#092C2B]/65">

@@ -48,10 +48,10 @@ begin
   select id into v_lh2_id from public.venues where slug = 'lecture-hall-2';
 
   -- Link coordinator & faculty to Cyberblitz (CSE)
-  insert into public.organisation_members (organisation_id, profile_id, member_role)
+  insert into public.organisation_members (organisation_id, profile_id, member_role, contact_phone, is_demo_phone)
   values
-    (v_cyberblitz_id, v_coord_id, 'coordinator'),
-    (v_cyberblitz_id, v_faculty_id, 'faculty')
+    (v_cyberblitz_id, v_coord_id, 'coordinator', '+91 00000 00107', true),
+    (v_cyberblitz_id, v_faculty_id, 'faculty', null, false)
   on conflict do nothing;
 
   -- Published Team-Based Hackathon

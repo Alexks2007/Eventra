@@ -88,7 +88,9 @@ export function OrganizationCard({
                 <span className="truncate">
                   Coordinators:{' '}
                   {organization.assignedCoordinators.length > 0
-                    ? `${organization.assignedCoordinators.length} assigned`
+                    ? organization.assignedCoordinators
+                        .map((coord) => coord.name)
+                        .join(', ')
                     : 'Unassigned'}
                 </span>
               </div>

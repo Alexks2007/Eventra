@@ -54,6 +54,8 @@ export interface OrganisationMemberRecord {
   organisation_id: string
   profile_id: string
   member_role: 'coordinator' | 'faculty'
+  contact_phone?: string | null
+  is_demo_phone?: boolean
   profile?: Pick<Profile, 'id' | 'full_name' | 'email' | 'department'>
 }
 

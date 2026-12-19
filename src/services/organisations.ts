@@ -26,6 +26,8 @@ export async function fetchOrganisations(): Promise<{
           organisation_id,
           profile_id,
           member_role,
+          contact_phone,
+          is_demo_phone,
           profile:profiles(id, full_name, email, department)
         )
       `,
@@ -76,6 +78,8 @@ export async function fetchOrganisationDetail(slugOrId: string): Promise<{
           organisation_id,
           profile_id,
           member_role,
+          contact_phone,
+          is_demo_phone,
           profile:profiles(id, full_name, email, department)
         )
       `,
@@ -134,6 +138,8 @@ export async function fetchMyAssignedOrganisation(
           organisation_id,
           profile_id,
           member_role,
+          contact_phone,
+          is_demo_phone,
           profile:profiles(id, full_name, email, department)
         )
       )

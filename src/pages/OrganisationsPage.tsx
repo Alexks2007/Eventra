@@ -2,6 +2,7 @@ import {
   ArrowLeft,
   ArrowRight,
   Building2,
+  Phone,
   Search,
   UserCheck,
   Users,
@@ -14,6 +15,7 @@ import { Footer } from '../components/layout/Footer'
 import { Navbar } from '../components/layout/Navbar'
 import { LinkButton } from '../components/ui/Button'
 import { EmptyState, ErrorBanner, SkeletonCardGrid } from '../components/ui/StateViews'
+import { toCallableTelHref } from '../lib/formatters'
 import {
   fetchOrganisationDetail,
   fetchOrganisations,
@@ -184,15 +186,50 @@ export function OrganisationsPage() {
                       Assigned Student Coordinator(s)
                     </div>
                     {coordinators.length > 0 ? (
-                      <ul className="mt-2 space-y-1">
-                        {coordinators.map((c) => (
-                          <li
-                            key={c.id}
-                            className="text-sm font-bold text-[#092C2B]"
-                          >
-                            {c.profile?.full_name ?? 'Coordinator'}
-                          </li>
-                        ))}
+                      <ul className="mt-2.5 space-y-2.5">
+                        {coordinators.map((c) => {
+                          const telHref = toCallableTelHref(
+                            c.contact_phone,
+                            c.is_demo_phone,
+                          )
+                          return (
+                            <li
+                              key={c.id}
+                              className="flex flex-wrap items-center justify-between gap-2 border-t border-[#092C2B]/10 pt-2 first:border-t-0 first:pt-0"
+                            >
+                              <div>
+                                <p className="text-sm font-bold text-[#092C2B]">
+                                  {c.profile?.full_name ?? 'Coordinator'}
+                                </p>
+                                {c.profile?.email && (
+                                  <p className="font-mono text-[11px] text-[#315453]">
+                                    {c.profile.email}
+                                  </p>
+                                )}
+                              </div>
+                              {c.contact_phone && (
+                                <div className="flex items-center gap-1.5 font-mono text-xs text-[#092C2B]">
+                                  <Phone className="h-3.5 w-3.5 text-[#315453]" />
+                                  {telHref ? (
+                                    <a
+                                      href={telHref}
+                                      className="font-medium underline decoration-[#092C2B]/35 underline-offset-2 hover:text-[#315453]"
+                                    >
+                                      {c.contact_phone}
+                                    </a>
+                                  ) : (
+                                    <span>{c.contact_phone}</span>
+                                  )}
+                                  {c.is_demo_phone && (
+                                    <span className="rounded border border-[#092C2B]/20 bg-white px-1.5 py-0.5 text-[9px] uppercase tracking-wider text-[#315453]">
+                                      Demo
+                                    </span>
+                                  )}
+                                </div>
+                              )}
+                            </li>
+                          )
+                        })}
                       </ul>
                     ) : (
                       <p className="mt-2 text-sm font-semibold text-[#315453]">
@@ -342,15 +379,25 @@ export function OrganisationsPage() {
                       </p>
                     </div>
 
-                    <div className="mt-5 flex items-center justify-between border-t border-[#092C2B]/10 pt-3 font-mono text-[11px] text-[#315453]">
-                      <span>
-                        {faculty?.profile?.full_name
-                          ? `Faculty: ${faculty.profile.full_name}`
-                          : coordCount > 0
-                            ? `${coordCount} coordinator(s)`
-                            : 'View details'}
-                      </span>
-                      <ArrowRight className="h-3.5 w-3.5 text-[#092C2B] transition-transform group-hover:translate-x-0.5" />
+                    <div className="mt-5 flex items-center justify-between gap-3 border-t border-[#092C2B]/10 pt-3 font-mono text-[11px] text-[#315453]">
+                      <div className="min-w-0 space-y-0.5">
+                        <p className="truncate">
+                          {faculty?.profile?.full_name
+                            ? `Faculty: ${faculty.profile.full_name}`
+                            : 'Faculty: Unassigned'}
+                        </p>
+                        {coordCount > 0 && (
+                          <p className="truncate text-[#092C2B]/80">
+                            Coordinators:{' '}
+                            {org.members
+                              ?.filter((m) => m.member_role === 'coordinator')
+                              .map((m) => m.profile?.full_name)
+                              .filter(Boolean)
+                              .join(', ')}
+                          </p>
+                        )}
+                      </div>
+                      <ArrowRight className="h-3.5 w-3.5 shrink-0 text-[#092C2B] transition-transform group-hover:translate-x-0.5" />
                     </div>
                   </Link>
                 )

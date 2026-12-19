@@ -114,6 +114,8 @@ function mapOrgRecords(records: OrganisationRecord[]) {
           id: m.profile!.id,
           name: m.profile!.full_name,
           email: m.profile!.email,
+          phone: m.contact_phone ?? null,
+          isDemoPhone: m.is_demo_phone ?? false,
         })),
       status: org.status,
     }

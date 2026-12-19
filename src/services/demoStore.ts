@@ -167,33 +167,73 @@ function buildOrganisationsList(): OrganisationRecord[] {
     const assignedFac = DEMO_ACCOUNTS.find(
       (a) => a.role === 'faculty' && a.assignedOrganisationId === org.id,
     )
-    const members: OrganisationRecord['members'] = []
-    if (assignedCoord) {
+    const members: NonNullable<OrganisationRecord['members']> = []
+
+    const coordSource =
+      org.assignedCoordinators.length > 0
+        ? org.assignedCoordinators
+        : assignedCoord
+          ? [
+              {
+                id: assignedCoord.profile.id,
+                name: assignedCoord.profile.full_name,
+                email: assignedCoord.profile.email,
+                phone: null,
+                isDemoPhone: false,
+              },
+            ]
+          : []
+
+    coordSource.forEach((coord, index) => {
+      const matchedDemo =
+        assignedCoord && assignedCoord.profile.id === coord.id
+          ? assignedCoord.profile
+          : null
+
       members.push({
-        id: `om-${org.id}-coord`,
+        id: index === 0 ? `om-${org.id}-coord` : `om-${org.id}-coord-${index + 1}`,
         organisation_id: org.id,
-        profile_id: assignedCoord.profile.id,
+        profile_id: matchedDemo?.id ?? coord.id,
         member_role: 'coordinator',
-        profile: {
-          id: assignedCoord.profile.id,
-          full_name: assignedCoord.profile.full_name,
-          email: assignedCoord.profile.email,
-          department: assignedCoord.profile.department,
-        },
+        contact_phone: coord.phone ?? null,
+        is_demo_phone: coord.isDemoPhone ?? false,
+        profile: matchedDemo
+          ? {
+              id: matchedDemo.id,
+              full_name: matchedDemo.full_name,
+              email: matchedDemo.email,
+              department: matchedDemo.department,
+            }
+          : {
+              id: coord.id,
+              full_name: coord.name,
+              email: coord.email ?? '',
+              department: org.department,
+            },
       })
-    }
-    if (assignedFac) {
+    })
+
+    if (assignedFac || org.assignedFaculty) {
+      const facProfile = assignedFac?.profile
+      const facFallback = org.assignedFaculty
       members.push({
         id: `om-${org.id}-faculty`,
         organisation_id: org.id,
-        profile_id: assignedFac.profile.id,
+        profile_id: facProfile?.id ?? facFallback!.id,
         member_role: 'faculty',
-        profile: {
-          id: assignedFac.profile.id,
-          full_name: assignedFac.profile.full_name,
-          email: assignedFac.profile.email,
-          department: assignedFac.profile.department,
-        },
+        profile: facProfile
+          ? {
+              id: facProfile.id,
+              full_name: facProfile.full_name,
+              email: facProfile.email,
+              department: facProfile.department,
+            }
+          : {
+              id: facFallback!.id,
+              full_name: facFallback!.name,
+              email: facFallback!.email ?? '',
+              department: org.department,
+            },
       })
     }
 

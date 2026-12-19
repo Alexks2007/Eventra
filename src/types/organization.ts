@@ -7,6 +7,8 @@ export interface OrganizationAssignee {
   name: string
   email?: string
   roleTitle?: string
+  phone?: string | null
+  isDemoPhone?: boolean
 }
 
 export interface Organization {
