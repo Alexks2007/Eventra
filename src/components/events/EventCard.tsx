@@ -10,6 +10,7 @@ import {
 } from '../../lib/formatters'
 import type { EventRecord } from '../../types/database'
 import { EventImage } from '../ui/EventImage'
+import { EventDateBadge } from './EventDateBadge'
 
 interface EventCardProps {
   event: EventRecord
@@ -83,6 +84,11 @@ export function EventCard({
               {availability.label}
             </span>
           </div>
+          <EventDateBadge
+            isoDate={event.event_date}
+            rounded
+            className="absolute bottom-3 left-3"
+          />
         </div>
 
         <div className="flex flex-1 flex-col p-5">

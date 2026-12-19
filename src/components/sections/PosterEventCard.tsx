@@ -2,6 +2,7 @@ import { ArrowUpRight, MapPin, Users } from 'lucide-react'
 import { motion } from 'motion/react'
 import { getCampusEventOrganizer } from '../../lib/formatters'
 import type { CampusEvent } from '../../types/event'
+import { EventDateBadge } from '../events/EventDateBadge'
 import { CategoryBadge, StatusBadge } from '../ui/Badge'
 import { EventImage } from '../ui/EventImage'
 
@@ -15,14 +16,6 @@ interface PosterEventCardProps {
   onSelect: (event: CampusEvent) => void
 }
 
-function formatPosterDate(dateStr: string): { day: string; month: string } {
-  const parts = dateStr.replace(',', '').split(' ')
-  return {
-    month: (parts[0] ?? '').toUpperCase(),
-    day: parts[1] ?? '',
-  }
-}
-
 export function PosterEventCard({
   event,
   index,
@@ -32,7 +25,6 @@ export function PosterEventCard({
 }: PosterEventCardProps) {
   const isWide = variant === 'split' || variant === 'dark-wide'
   const isDark = variant === 'dark' || variant === 'dark-wide'
-  const { day, month } = formatPosterDate(event.date)
 
   return (
     <motion.article
@@ -75,20 +67,11 @@ export function PosterEventCard({
             <StatusBadge status={event.status} />
           </div>
 
-          <div
-            className={`absolute bottom-3 left-3 border px-2.5 py-1.5 leading-none ${
-              isDark
-                ? 'border-[#092C2B] bg-[#C6FF3D] text-[#092C2B]'
-                : 'border-[#F3F1E8]/20 bg-[#092C2B] text-[#F3F1E8]'
-            }`}
-          >
-            <span className="block font-display text-lg font-extrabold tracking-tight">
-              {day}
-            </span>
-            <span className="mt-0.5 block font-mono text-[9px] font-semibold tracking-[0.18em]">
-              {month}
-            </span>
-          </div>
+          <EventDateBadge
+            isoDate={event.isoDate}
+            displayDate={event.date}
+            className="absolute bottom-3 left-3"
+          />
         </div>
 
         {/* Poster Copy & Metadata */}

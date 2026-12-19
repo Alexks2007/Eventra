@@ -49,6 +49,68 @@ export function getCampusEventOrganizer(
   return UNSPECIFIED_ORGANIZATION_LABEL
 }
 
+const SHORT_MONTHS = [
+  'JAN',
+  'FEB',
+  'MAR',
+  'APR',
+  'MAY',
+  'JUN',
+  'JUL',
+  'AUG',
+  'SEP',
+  'OCT',
+  'NOV',
+  'DEC',
+] as const
+
+export interface EventDateBadgeParts {
+  month: string
+  day: string
+  year: string
+}
+
+/**
+ * Extracts uppercase 3-letter month, zero-padded 2-digit day, and 4-digit year
+ * from either an ISO date (YYYY-MM-DD) or display date string without timezone drift.
+ */
+export function getEventDateBadgeParts(
+  isoDate?: string | null,
+  displayDate?: string | null,
+): EventDateBadgeParts {
+  const candidates = [isoDate, displayDate]
+  for (const candidate of candidates) {
+    if (!candidate) continue
+    const trimmed = candidate.trim()
+    if (!trimmed) continue
+
+    const isoMatch = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:$|T|\s)/.exec(trimmed)
+    if (isoMatch) {
+      const year = isoMatch[1]
+      const monthIdx = Number(isoMatch[2]) - 1
+      const dayNum = Number(isoMatch[3])
+      if (monthIdx >= 0 && monthIdx < 12 && dayNum >= 1 && dayNum <= 31) {
+        return {
+          month: SHORT_MONTHS[monthIdx],
+          day: String(dayNum).padStart(2, '0'),
+          year,
+        }
+      }
+    }
+
+    const parsed = new Date(trimmed)
+    if (!Number.isNaN(parsed.getTime())) {
+      return {
+        month: SHORT_MONTHS[parsed.getMonth()],
+        day: String(parsed.getDate()).padStart(2, '0'),
+        year: String(parsed.getFullYear()),
+      }
+    }
+  }
+
+  return { month: 'TBD', day: '--', year: '' }
+}
+
 export function formatEventDate(dateStr: string): string {
   const date = new Date(`${dateStr}T00:00:00`)
   if (Number.isNaN(date.getTime())) return dateStr
